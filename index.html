@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BIM Trading Championship</title>
+<meta name="description" content="Paper trading championship for BIM Trichy. ₹10 lakh virtual money, live prices, real P&L.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg:#0a0d12; --panel:#11161e; --panel2:#161d27; --line:#222c39; --text:#e8edf3; --muted:#8392a6;
+  --gold:#f2c14e; --up:#2fd27a; --down:#ff5a6e; --blue:#5aa2ff;
+  --mono:'JetBrains Mono',ui-monospace,monospace; --head:'Space Grotesk',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(1200px 500px at 80% -10%,#1b2433 0,transparent 60%),var(--bg)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.who b{white-space:nowrap}
+.up{color:var(--up)} .down{color:var(--down)} .muted{color:var(--muted)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:700;letter-spacing:.2px}
+.logo{width:42px;height:42px;border-radius:10px;font-size:13px!important;background:linear-gradient(135deg,var(--gold),#d9822b);display:grid;place-items:center;color:#1a1204;font-weight:700;font-size:15px}
+.brand small{display:block;font:500 11px Inter;color:var(--muted);letter-spacing:.6px;text-transform:uppercase}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 18px}
+.who{display:flex;align-items:center;gap:10px;font-size:13px}
+.who b{font-weight:600}
+.btn{white-space:nowrap;border:1px solid var(--line);background:var(--panel2);padding:10px 16px;border-radius:10px;font-weight:600;transition:.15s}
+.btn:hover{border-color:#34445a}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#1a1204}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.buy{background:var(--up);border-color:var(--up);color:#04140b}
+.btn.sell{background:var(--down);border-color:var(--down);color:#1a0306}
+.btn.small{padding:6px 12px;font-size:13px;border-radius:8px}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+input.field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:13px 14px;outline:none;transition:.15s}
+input.field:focus{border-color:var(--gold)}
+label.lbl{display:block;font-size:12px;color:var(--muted);margin:0 0 6px;text-transform:uppercase;letter-spacing:.6px}
+.err{color:var(--down);font-size:14px;margin-top:10px;min-height:1em}
+.note{background:#2a2310;border:1px solid #5a4818;color:#f5dc97;padding:12px 14px;border-radius:10px;font-size:14px}
+
+/* auth */
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth .card{width:100%;max-width:420px;padding:28px}
+.auth h1{font-family:var(--head);font-size:28px;line-height:1.15;margin:18px 0 6px}
+.auth p.lead{color:var(--muted);margin:0 0 22px}
+.stack>*+*{margin-top:14px}
+.codeinput{font-family:var(--mono);font-size:24px;letter-spacing:8px;text-align:center}
+.namecard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
+.namecard .n{font-family:var(--head);font-size:22px;font-weight:700}
+
+/* summary */
+.summary{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:12px;margin-bottom:16px}
+.stat{padding:16px 18px}
+.stat .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.stat .v{font-family:var(--mono);font-size:20px;font-weight:700;margin-top:4px;white-space:nowrap}
+.stat.big .v{font-size:28px}
+.stat .s{font-family:var(--mono);font-size:13px;margin-top:2px}
+
+/* tabs */
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tab{background:none;border:0;padding:10px 14px;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.on{color:var(--text);border-bottom-color:var(--gold)}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:12px}
+.seg button{background:none;border:0;padding:7px 14px;border-radius:8px;color:var(--muted);font-weight:600;font-size:14px}
+.seg button.on{background:var(--panel2);color:var(--text)}
+
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);text-align:right;font-weight:600;padding:10px 14px;border-bottom:1px solid var(--line)}
+td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#131a24}
+.sym{font-weight:700;font-family:var(--head)}
+.sub{font-size:12px;color:var(--muted)}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.pill.open{color:var(--up);border-color:#1d5a3a}
+.tablewrap{overflow-x:auto}
+.empty{padding:40px 16px;text-align:center;color:var(--muted)}
+
+/* leaderboard */
+.lbrow td{padding:14px}
+.rank{font-family:var(--mono);font-weight:700;width:40px;display:inline-block}
+.r1 .rank{color:var(--gold)} .r2 .rank{color:#cfd8e3} .r3 .rank{color:#d39463}
+.meline{background:#14202f}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(3,6,10,.72);display:grid;place-items:center;padding:16px;z-index:50;backdrop-filter:blur(4px)}
+.modal{width:100%;max-width:420px;padding:22px}
+.modal h3{margin:0;font-family:var(--head);font-size:22px}
+.toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:4px;border-radius:10px;border:1px solid var(--line);margin:16px 0}
+.toggle button{border:0;background:none;padding:9px;border-radius:7px;font-weight:700;color:var(--muted)}
+.toggle button.on.b{background:var(--up);color:#04140b}
+.toggle button.on.s{background:var(--down);color:#1a0306}
+.row{display:flex;justify-content:space-between;font-size:14px;padding:5px 0}
+.quick{display:flex;gap:6px;margin-top:8px}
+.quick button{flex:1;padding:6px;font-size:12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:12px 18px;border-radius:12px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:90vw}
+.foot{color:var(--muted);font-size:12px;text-align:center;padding:24px 0 8px}
+
+@media (max-width:760px){
+  .summary{grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat.big{grid-column:1/-1}
+  .stat{padding:12px}
+  .stat:not(.big) .v{font-size:14px}
+  .stat .k{font-size:10px}
+  header.top .brand small{display:none}
+  header.top .brand{font-size:14px}
+  .hide-sm{display:none}
+  td,th{padding:10px 8px}
+  .who .em{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app"><div class="auth"><div class="muted">Loading…</div></div></div>
+<div id="modal"></div>
+<div id="toast"></div>
+
+<script>
+const STARTING = 1000000;
+const S = { sb:null, session:null, me:null, prices:null, tab:'markets', seg:'crypto', lb:null, login:{step:'email',email:''}, onboard:null, timers:[] };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = (n, d) => n == null || isNaN(n) ? '—' : '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: d ?? 2, maximumFractionDigits: d ?? 2 });
+const px = n => n == null ? '—' : inr(n, n < 1 ? 4 : 2);
+const pct = n => n == null || isNaN(n) ? '—' : (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
+const signInr = n => (n >= 0 ? '+' : '−') + inr(Math.abs(n));
+const cls = n => n > 0 ? 'up' : n < 0 ? 'down' : '';
+const fmtQty = q => Number(q).toLocaleString('en-IN', { maximumFractionDigits: 6 });
+const isBim = e => /^[^@\s]+@bim\.edu$/i.test(e.trim());
+
+function toast(msg, ms = 3500) {
+  $('#toast').innerHTML = `<div class="toast">${msg}</div>`;
+  clearTimeout(toast.t); toast.t = setTimeout(() => $('#toast').innerHTML = '', ms);
+}
+
+async function api(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (S.session) headers.Authorization = 'Bearer ' + S.session.access_token;
+  const r = await fetch(path, { ...opts, headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Something went wrong (' + r.status + ')');
+  return j;
+}
+
+/* ---------------- boot ---------------- */
+async function boot() {
+  let cfg;
+  try { cfg = await api('/api/config'); } catch { cfg = {}; }
+  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+    $('#app').innerHTML = `<div class="auth"><div class="card"><h1>Setup needed</h1><p class="lead">SUPABASE_URL and SUPABASE_ANON_KEY are not set in Vercel yet.</p></div></div>`;
+    return;
+  }
+  S.sb = supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  const { data } = await S.sb.auth.getSession();
+  S.session = data.session;
+  S.sb.auth.onAuthStateChange((_e, session) => { S.session = session; });
+  route();
+}
+
+async function route() {
+  S.timers.forEach(clearInterval); S.timers = [];
+  if (!S.session) return renderLogin();
+  try { S.me = await api('/api/me'); }
+  catch (e) { await S.sb.auth.signOut(); S.session = null; return renderLogin(e.message); }
+  if (!S.me.registered) return renderOnboard();
+  renderMain();
+  refreshPrices();
+  S.timers.push(setInterval(refreshPrices, 15000));
+  S.timers.push(setInterval(() => { if (S.tab === 'leaderboard') loadLeaderboard(); }, 30000));
+}
+
+/* ---------------- login ---------------- */
+function authShell(inner) {
+  return `<div class="auth"><div class="card">
+    <div class="brand"><div class="logo">BIM</div><div>BIM Trading Championship<small>BIM Trichy · Paper trading</small></div></div>
+    ${inner}</div></div>`;
+}
+
+function renderLogin(err = '') {
+  const L = S.login;
+  if (L.step === 'email') {
+    $('#app').innerHTML = authShell(`
+      <h1>₹10 lakh. Real prices.<br>Who trades best?</h1>
+      <p class="lead">Every player gets ₹10,00,000 of virtual money to trade crypto, Indian and US stocks at live prices.</p>
+      <form id="f" class="stack">
+        <div><label class="lbl">Your BIM email</label>
+        <input class="field" id="email" type="email" autocomplete="email" placeholder="yourname_43@bim.edu" value="${esc(L.email)}" required></div>
+        <button class="btn primary" style="width:100%" id="go">Send login code</button>
+        <div class="muted" style="font-size:13px">Only <b>@bim.edu</b> emails can log in.</div>
+        <div class="err" id="err">${esc(err)}</div>
+      </form>`);
+    $('#f').onsubmit = async ev => {
+      ev.preventDefault();
+      const email = $('#email').value.trim().toLowerCase();
+      if (!isBim(email)) return $('#err').textContent = 'Please use your BIM email (ending in @bim.edu).';
+      $('#go').disabled = true; $('#go').textContent = 'Sending…';
+      const { error } = await S.sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+      if (error) { $('#go').disabled = false; $('#go').textContent = 'Send login code'; return $('#err').textContent = error.message; }
+      L.email = email; L.step = 'code'; renderLogin();
+    };
+  } else {
+    $('#app').innerHTML = authShell(`
+      <h1>Check your email</h1>
+      <p class="lead">We sent a login code to <b>${esc(L.email)}</b>.</p>
+      <div class="note">📬 <b>Check your Junk / Spam folder.</b> Outlook usually puts the code there. It can take up to a minute to arrive.</div>
+      <form id="f" class="stack" style="margin-top:16px">
+        <div><label class="lbl">Login code</label>
+        <input class="field codeinput" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••••" required></div>
+        <button class="btn primary" style="width:100%" id="go">Log in</button>
+        <div style="display:flex;justify-content:space-between">
+          <button type="button" class="btn ghost small" id="back">← Change email</button>
+          <button type="button" class="btn ghost small" id="resend">Resend code</button>
+        </div>
+        <div class="err" id="err">${esc(err)}</div>
+      </form>`);
+    $('#code').focus();
+    $('#back').onclick = () => { L.step = 'email'; renderLogin(); };
+    $('#resend').onclick = async () => {
+      const { error } = await S.sb.auth.signInWithOtp({ email: L.email, options: { shouldCreateUser: true } });
+      $('#err').textContent = error ? error.message : '';
+      if (!error) toast('New code sent. Check Junk / Spam.');
+    };
+    $('#f').onsubmit = async ev => {
+      ev.preventDefault();
+      const token = $('#code').value.replace(/\D/g, '');
+      $('#go').disabled = true; $('#go').textContent = 'Checking…';
+      const { data, error } = await S.sb.auth.verifyOtp({ email: L.email, token, type: 'email' });
+      if (error) { $('#go').disabled = false; $('#go').textContent = 'Log in'; return $('#err').textContent = 'That code did not work. Check it, or resend a new one.'; }
+      S.session = data.session; L.step = 'email'; route();
+    };
+  }
+}
+
+/* ---------------- onboarding ---------------- */
+function renderOnboard(err = '') {
+  const O = S.onboard;
+  if (!O) {
+    $('#app').innerHTML = authShell(`
+      <h1>One last step</h1>
+      <p class="lead">Logged in as <b>${esc(S.me.email)}</b>. Enter your roll number so we can put your name on the leaderboard.</p>
+      <form id="f" class="stack">
+        <div><label class="lbl">Roll number</label>
+        <input class="field num" id="roll" inputmode="numeric" maxlength="5" placeholder="e.g. 43007" required></div>
+        <button class="btn primary" style="width:100%" id="go">Continue</button>
+        <button type="button" class="btn ghost small" id="out">Log out</button>
+        <div class="err" id="err">${esc(err)}</div>
+      </form>`);
+    $('#roll').focus();
+    $('#out').onclick = logout;
+    $('#f').onsubmit = async ev => {
+      ev.preventDefault();
+      $('#go').disabled = true;
+      try { S.onboard = await api('/api/register', { method: 'POST', body: { roll: $('#roll').value.trim() } }); renderOnboard(); }
+      catch (e) { $('#go').disabled = false; $('#err').textContent = e.message; }
+    };
+  } else {
+    $('#app').innerHTML = authShell(`
+      <h1>Is this you?</h1>
+      <div class="namecard" style="margin:18px 0"><div class="n">${esc(O.name)}</div><div class="muted num">Roll ${O.roll} · Batch ${O.batch}</div></div>
+      <div class="stack">
+        <button class="btn primary" style="width:100%" id="yes">Yes, start with ₹10,00,000</button>
+        <button class="btn" style="width:100%" id="no">No, re-enter roll number</button>
+        <div class="err" id="err">${esc(err)}</div>
+      </div>`);
+    $('#no').onclick = () => { S.onboard = null; renderOnboard(); };
+    $('#yes').onclick = async () => {
+      $('#yes').disabled = true;
+      try { await api('/api/register', { method: 'POST', body: { roll: O.roll, confirm: true } }); S.onboard = null; toast(`Welcome, ${esc(O.name)}! Your wallet has ₹10,00,000.`); route(); }
+      catch (e) { $('#yes').disabled = false; $('#err').textContent = e.message; }
+    };
+  }
+}
+
+async function logout() { await S.sb.auth.signOut(); S.session = null; S.me = null; S.onboard = null; route(); }
+
+/* ---------------- main ---------------- */
+const priceOf = sym => S.prices?.assets.find(a => a.sym === sym);
+
+function totals() {
+  const cash = S.me.player.cash;
+  let holdVal = 0, cost = 0;
+  for (const h of S.me.holdings) {
+    const p = priceOf(h.symbol)?.price ?? h.avg_cost;
+    holdVal += h.qty * p; cost += h.qty * h.avg_cost;
+  }
+  const value = cash + holdVal;
+  return { cash, holdVal, cost, value, pnl: value - STARTING, pnlPct: (value / STARTING - 1) * 100 };
+}
+
+function renderMain() {
+  const p = S.me.player;
+  $('#app').innerHTML = `<div class="wrap">
+    <header class="top">
+      <div class="brand"><div class="logo">BIM</div><div>BIM Trading Championship<small>Paper trading · live prices</small></div></div>
+      <div class="who"><div style="text-align:right"><b>${esc(p.name)}</b><div class="muted num em">${p.roll}</div></div><button class="btn small" id="out">Log out</button></div>
+    </header>
+    <section class="summary" id="summary"></section>
+    <nav class="tabs">
+      ${['markets','portfolio','leaderboard','history'].map(t => `<button class="tab ${S.tab===t?'on':''}" data-tab="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}
+    </nav>
+    <section id="panel"></section>
+    <div class="foot">Spot trading only · No leverage, no short selling, no fees · Prices: CoinGecko & Yahoo Finance, US stocks converted at live USD/INR<span id="upd"></span></div>
+  </div>`;
+  $('#out').onclick = logout;
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; renderMain(); if (S.tab === 'leaderboard') loadLeaderboard(); });
+  renderSummary(); renderPanel();
+}
+
+function renderSummary() {
+  const el = $('#summary'); if (!el) return;
+  const t = totals();
+  el.innerHTML = `
+    <div class="card stat big"><div class="k">Net worth</div><div class="v">${inr(t.value)}</div><div class="s ${cls(t.pnl)}">${signInr(t.pnl)} (${pct(t.pnlPct)})</div></div>
+    <div class="card stat"><div class="k">Cash</div><div class="v">${inr(t.cash, 0)}</div></div>
+    <div class="card stat"><div class="k">Holdings</div><div class="v">${inr(t.holdVal, 0)}</div></div>
+    <div class="card stat"><div class="k">Unrealised P&L</div><div class="v ${cls(t.holdVal - t.cost)}">${signInr(t.holdVal - t.cost).replace(/\.\d\d$/, '')}</div></div>`;
+  if (S.prices && $('#upd')) $('#upd').textContent = ' · Updated ' + new Date(S.prices.ts).toLocaleTimeString('en-IN');
+}
+
+function renderPanel() {
+  const el = $('#panel'); if (!el) return;
+  if (S.tab === 'markets') return renderMarkets(el);
+  if (S.tab === 'portfolio') return renderPortfolio(el);
+  if (S.tab === 'leaderboard') return renderLeaderboard(el);
+  return renderHistory(el);
+}
+
+function renderMarkets(el) {
+  const segs = { crypto: 'Crypto', in: 'India (NSE)', us: 'USA' };
+  const list = (S.prices?.assets || []).filter(a => a.cls === S.seg);
+  const held = Object.fromEntries(S.me.holdings.map(h => [h.symbol, h.qty]));
+  el.innerHTML = `
+    <div class="seg">${Object.entries(segs).map(([k, v]) => `<button class="${S.seg===k?'on':''}" data-seg="${k}">${v}</button>`).join('')}</div>
+    <div class="card tablewrap">${!S.prices ? '<div class="empty">Loading live prices…</div>' : `
+    <table><thead><tr><th>Asset</th><th>Price (₹)</th><th class="hide-sm">${S.seg==='crypto'?'24h':'Day'}</th><th class="hide-sm">Market</th><th></th></tr></thead><tbody>
+    ${list.map(a => `<tr>
+      <td><div class="sym">${esc(a.sym)}</div><div class="sub">${esc(a.name)}${held[a.sym] ? ` · you hold ${fmtQty(held[a.sym])}` : ''}</div></td>
+      <td class="num">${px(a.price)}${a.native ? `<div class="sub">$${a.native.toFixed(2)}</div>` : ''}</td>
+      <td class="num hide-sm ${cls(a.change)}">${pct(a.change)}</td>
+      <td class="hide-sm"><span class="pill ${a.open?'open':''}">${a.open ? '● Open' : 'Closed'}</span></td>
+      <td><button class="btn small" data-trade="${esc(a.sym)}">Trade</button></td>
+    </tr>`).join('')}
+    </tbody></table>`}</div>
+    ${S.seg !== 'crypto' ? `<p class="muted" style="font-size:13px;margin-top:10px">${S.seg==='in' ? 'NSE: 9:15 AM – 3:30 PM IST, Mon–Fri. Whole shares only.' : 'US: about 8:00 PM – 2:30 AM IST, Mon–Fri (7:00 PM – 1:30 AM during US summer time). Fractional shares allowed.'} Trades are only accepted while the market is open.</p>` : '<p class="muted" style="font-size:13px;margin-top:10px">Crypto trades 24×7. Fractional quantities allowed.</p>'}`;
+  el.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => { S.seg = b.dataset.seg; renderPanel(); });
+  el.querySelectorAll('[data-trade]').forEach(b => b.onclick = () => openTrade(b.dataset.trade, 'buy'));
+}
+
+function renderPortfolio(el) {
+  const rows = S.me.holdings.map(h => {
+    const a = priceOf(h.symbol); const p = a?.price ?? h.avg_cost;
+    const val = h.qty * p, pl = val - h.qty * h.avg_cost;
+    return { ...h, a, p, val, pl, plPct: (p / h.avg_cost - 1) * 100 };
+  }).sort((x, y) => y.val - x.val);
+  el.innerHTML = `<div class="card tablewrap">${rows.length ? `
+    <table><thead><tr><th>Asset</th><th>Qty</th><th class="hide-sm">Avg cost</th><th>LTP</th><th>Value</th><th>P&L</th><th></th></tr></thead><tbody>
+    ${rows.map(r => `<tr>
+      <td><div class="sym">${esc(r.symbol)}</div><div class="sub">${esc(r.a?.name || '')}</div></td>
+      <td class="num">${fmtQty(r.qty)}</td>
+      <td class="num hide-sm">${px(r.avg_cost)}</td>
+      <td class="num">${px(r.p)}</td>
+      <td class="num">${inr(r.val)}</td>
+      <td class="num ${cls(r.pl)}">${signInr(r.pl)}<div class="sub ${cls(r.pl)}">${pct(r.plPct)}</div></td>
+      <td><button class="btn small" data-sell="${esc(r.symbol)}">Sell</button></td>
+    </tr>`).join('')}</tbody></table>` : '<div class="empty">No holdings yet. Head to Markets and make your first trade.</div>'}</div>`;
+  el.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => openTrade(b.dataset.sell, 'sell'));
+}
+
+function renderLeaderboard(el) {
+  const L = S.lb;
+  if (!L) { el.innerHTML = '<div class="card"><div class="empty">Loading leaderboard…</div></div>'; return; }
+  const meInTop = L.me && L.top.some(r => r.roll === L.me.roll);
+  const row = (r, me) => `<tr class="lbrow r${r.rank} ${me ? 'meline' : ''}">
+      <td><span class="rank">#${r.rank}</span> <b>${esc(r.name)}</b> <span class="sub num">${r.roll}</span></td>
+      <td class="num hide-sm">${inr(r.value, 0)}</td>
+      <td class="num ${cls(r.pnl)}">${signInr(r.pnl).replace(/\.\d\d$/, '')}<div class="sub ${cls(r.pnl)}">${pct(r.pnlPct)}</div></td></tr>`;
+  el.innerHTML = `<div class="card tablewrap"><table>
+    <thead><tr><th>Top 10 traders</th><th class="hide-sm">Net worth</th><th>Profit</th></tr></thead>
+    <tbody>${L.top.length ? L.top.map(r => row(r, L.me && r.roll === L.me.roll)).join('') : '<tr><td colspan="3" class="empty">No players yet.</td></tr>'}
+    ${L.me && !meInTop ? `<tr><td colspan="3" class="sub" style="text-align:center">···</td></tr>${row(L.me, true)}` : ''}
+    </tbody></table></div>
+    <p class="muted" style="font-size:13px;margin-top:10px">${L.players} players · Ranked by net worth (cash + holdings at live prices) · Refreshes every 30 s</p>`;
+}
+
+async function loadLeaderboard() {
+  try { S.lb = await api('/api/leaderboard'); if (S.tab === 'leaderboard') renderPanel(); }
+  catch (e) { if (S.tab === 'leaderboard') $('#panel').innerHTML = `<div class="card"><div class="empty">${esc(e.message)}</div></div>`; }
+}
+
+function renderHistory(el) {
+  const t = S.me.trades;
+  el.innerHTML = `<div class="card tablewrap">${t.length ? `<table><thead><tr><th>Time</th><th>Asset</th><th>Side</th><th>Qty</th><th class="hide-sm">Price</th><th>Amount</th></tr></thead><tbody>
+    ${t.map(x => `<tr><td class="sub">${new Date(x.created_at).toLocaleString('en-IN', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })}</td>
+      <td class="sym">${esc(x.symbol)}</td><td class="${x.side==='buy'?'up':'down'}" style="font-weight:700">${x.side.toUpperCase()}</td>
+      <td class="num">${fmtQty(x.qty)}</td><td class="num hide-sm">${px(x.price)}</td><td class="num">${inr(x.amount)}</td></tr>`).join('')}
+    </tbody></table>` : '<div class="empty">No trades yet.</div>'}</div>`;
+}
+
+async function refreshPrices() {
+  try { S.prices = await api('/api/prices'); renderSummary(); if (S.tab !== 'history') renderPanel(); updateTrade(); }
+  catch (e) { if (!S.prices) toast(esc(e.message)); }
+}
+
+/* ---------------- trade modal ---------------- */
+let T = null;
+function openTrade(sym, side) {
+  const a = priceOf(sym); if (!a) return;
+  T = { sym, side, cls: a.cls };
+  $('#modal').innerHTML = `<div class="modal-bg" id="mbg"><div class="card modal">
+    <div style="display:flex;justify-content:space-between;align-items:start">
+      <div><h3>${esc(sym)}</h3><div class="sub">${esc(a.name)}</div></div>
+      <div style="text-align:right"><div class="num" style="font-size:18px;font-weight:700" id="tPrice"></div><div class="sub" id="tStatus"></div></div>
+    </div>
+    <div class="toggle"><button class="b" data-side="buy">BUY</button><button class="s" data-side="sell">SELL</button></div>
+    <label class="lbl">Quantity ${a.cls === 'in' ? '(whole shares)' : ''}</label>
+    <input class="field num" id="tQty" inputmode="decimal" placeholder="0">
+    <div class="quick"><button data-f=".1">10%</button><button data-f=".25">25%</button><button data-f=".5">50%</button><button data-f="1">Max</button></div>
+    <div style="margin-top:14px">
+      <div class="row"><span class="muted">Estimated total</span><span class="num" id="tTotal">—</span></div>
+      <div class="row"><span class="muted" id="tAvailK"></span><span class="num" id="tAvail"></span></div>
+    </div>
+    <div class="err" id="tErr"></div>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <button class="btn" style="flex:1" id="tCancel">Cancel</button>
+      <button class="btn" style="flex:2" id="tGo"></button>
+    </div>
+  </div></div>`;
+  $('#mbg').onclick = e => { if (e.target.id === 'mbg') closeTrade(); };
+  $('#tCancel').onclick = closeTrade;
+  document.querySelectorAll('[data-side]').forEach(b => b.onclick = () => { T.side = b.dataset.side; updateTrade(); });
+  $('#tQty').oninput = updateTrade;
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { $('#tQty').value = maxQty(Number(b.dataset.f)); updateTrade(); });
+  $('#tGo').onclick = submitTrade;
+  updateTrade(); $('#tQty').focus();
+}
+function closeTrade() { T = null; $('#modal').innerHTML = ''; }
+const held = sym => S.me.holdings.find(h => h.symbol === sym)?.qty || 0;
+function roundQty(q) { return T.cls === 'in' ? Math.floor(q) : Math.floor(q * 1e6) / 1e6; }
+function maxQty(f) {
+  const a = priceOf(T.sym); if (!a?.price) return '';
+  const q = T.side === 'buy' ? (S.me.player.cash * f) / (a.price * 1.002) : held(T.sym) * f; // tiny buffer for price moves
+  const r = roundQty(f === 1 && T.side === 'sell' ? held(T.sym) : q);
+  return r > 0 ? r : '';
+}
+function updateTrade() {
+  if (!T || !$('#tPrice')) return;
+  const a = priceOf(T.sym);
+  document.querySelectorAll('[data-side]').forEach(b => b.classList.toggle('on', b.dataset.side === T.side));
+  $('#tPrice').textContent = px(a?.price);
+  $('#tStatus').innerHTML = a?.open ? '<span class="up">● Market open</span>' : '<span class="down">Market closed</span>';
+  const q = Number($('#tQty').value);
+  $('#tTotal').textContent = q > 0 && a?.price ? inr(q * a.price) : '—';
+  $('#tAvailK').textContent = T.side === 'buy' ? 'Cash available' : 'You hold';
+  $('#tAvail').textContent = T.side === 'buy' ? inr(S.me.player.cash) : fmtQty(held(T.sym)) + ' ' + T.sym;
+  const go = $('#tGo');
+  go.className = 'btn ' + (T.side === 'buy' ? 'buy' : 'sell');
+  go.textContent = (T.side === 'buy' ? 'Buy ' : 'Sell ') + T.sym;
+  go.disabled = !a?.open || !(q > 0);
+}
+async function submitTrade() {
+  const qty = Number($('#tQty').value);
+  if (T.cls === 'in' && !Number.isInteger(qty)) return $('#tErr').textContent = 'NSE shares trade in whole numbers only.';
+  $('#tGo').disabled = true; $('#tGo').textContent = 'Placing order…'; $('#tErr').textContent = '';
+  try {
+    const r = await api('/api/trade', { method: 'POST', body: { symbol: T.sym, side: T.side, qty } });
+    closeTrade();
+    toast(`${r.side === 'buy' ? 'Bought' : 'Sold'} ${fmtQty(r.qty)} ${esc(r.symbol)} at ${px(r.price)} · ${inr(r.amount)}`);
+    S.me = await api('/api/me'); S.lb = null; renderSummary(); renderPanel();
+  } catch (e) { $('#tErr').textContent = e.message; updateTrade(); }
+}
+
+boot();
+</script>
+</body>
+</html>
