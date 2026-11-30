@@ -165,6 +165,19 @@ tbody tr:hover td{background:#131b26}
 .rank{font-family:var(--mono);font-weight:700;width:38px;display:inline-block;color:var(--muted)}
 .meline td{background:#132033}
 
+
+/* price chart */
+.chartbox{margin:14px 0 4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 10px 6px}
+.chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+.ranges{display:flex;gap:4px}
+.ranges button{border:0;background:none;color:var(--muted);font:600 12px Inter;padding:4px 8px;border-radius:6px}
+.ranges button.on{background:var(--panel2);color:var(--text)}
+.chart{position:relative;height:170px;touch-action:none}
+.chart svg{display:block;width:100%;height:100%}
+.ctip{position:absolute;top:0;pointer-events:none;background:rgba(21,28,38,.95);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:600 12px var(--mono);white-space:nowrap;transform:translateX(-50%);display:none;z-index:2}
+.ctip .sub{font-family:Inter;font-weight:500}
+.modal.wide{max-width:540px}
+
 /* modal */
 .modal-bg{position:fixed;inset:0;background:rgba(3,6,10,.72);display:grid;place-items:center;padding:16px;z-index:50;backdrop-filter:blur(5px);animation:fadein .2s ease}
 .modal{width:100%;max-width:440px;padding:22px;animation:pop .22s cubic-bezier(.2,.9,.3,1.2) both;max-height:92vh;overflow:auto}
@@ -326,7 +339,7 @@ function renderLogin(err = '') {
     $('#app').innerHTML = authShell(`
       <h1>₹10 lakh. Real prices.<br>Who trades best?</h1>
       <p class="lead">Every player gets ₹10,00,000 of virtual money. Trade crypto, Indian and US stocks at live prices, or go long and short on crypto futures.</p>
-      <div class="feat"><span>🪙 10 cryptos</span><span>🇮🇳 Top 20 NSE</span><span>🇺🇸 Top 5 US</span><span>⚡ Futures up to 20×</span></div>
+      <div class="feat"><span>🪙 10 cryptos</span><span>🇮🇳 30 NSE stocks</span><span>🇺🇸 10 US stocks</span><span>⚡ Futures up to 20×</span></div>
       <form id="f" class="stack">
         <div><label class="lbl">Your BIM email</label>
         <input class="field" id="email" type="email" autocomplete="email" placeholder="yourname_43@bim.edu" value="${esc(L.email)}" required></div>
@@ -560,7 +573,7 @@ function fillMarkets() {
   body.querySelectorAll('[data-buy]').forEach(b => b.onclick = e => { e.stopPropagation(); openTrade(b.dataset.buy, 'buy'); });
   body.querySelectorAll('[data-sell]').forEach(b => b.onclick = e => { e.stopPropagation(); openTrade(b.dataset.sell, 'sell'); });
   body.querySelectorAll('[data-row]').forEach(r => r.onclick = () => openTrade(r.dataset.row, 'buy'));
-  $('#mk-note').textContent = S.seg === 'crypto' ? 'Crypto trades 24×7. Fractional quantities allowed. Want leverage? Use the Futures tab.'
+  $('#mk-note').textContent = S.seg === 'crypto' ? 'Crypto trades 24×7. Tap any coin to see its price chart. Fractional quantities allowed. Want leverage? Use the Futures tab.'
     : S.seg === 'in' ? 'NSE: 9:15 AM – 3:30 PM IST, Mon–Fri. Whole shares only. Trades are accepted only while the market is open.'
     : 'US: about 8:00 PM – 2:30 AM IST, Mon–Fri (7:00 PM – 1:30 AM in US summer). Fractional shares allowed.';
 }
@@ -717,16 +730,85 @@ async function refreshMe() {
   } catch { /* keep old */ }
 }
 
+
+/* ---------- crypto price chart ---------- */
+const CH = { cache: {}, days: '7' };
+const RANGE_LABEL = { '1': '1D', '7': '7D', '30': '1M', '90': '3M', '365': '1Y' };
+function chartBox(sym) {
+  return `<div class="chartbox"><div class="chart-head"><span class="num" id="chChg" style="font-size:13px"></span>
+    <div class="ranges">${Object.entries(RANGE_LABEL).map(([d, l]) => `<button data-days="${d}">${l}</button>`).join('')}</div></div>
+    <div class="chart" id="chart"><div class="skel" style="height:100%;border-radius:8px"></div></div></div>`;
+}
+function wireChart(sym) {
+  document.querySelectorAll('[data-days]').forEach(b => b.onclick = () => { CH.days = b.dataset.days; loadChart(sym); });
+  loadChart(sym);
+}
+async function loadChart(sym) {
+  const days = CH.days, key = sym + ':' + days;
+  document.querySelectorAll('[data-days]').forEach(b => b.classList.toggle('on', b.dataset.days === days));
+  const el = $('#chart'); if (!el) return;
+  const hit = CH.cache[key];
+  if (hit && Date.now() - hit.ts < 120000) return drawChart(el, hit.points, days);
+  el.innerHTML = '<div class="skel" style="height:100%;border-radius:8px"></div>';
+  try {
+    const r = await api(`/api/chart?sym=${encodeURIComponent(sym)}&days=${days}`);
+    CH.cache[key] = { ts: Date.now(), points: r.points };
+    if ($('#chart') && CH.days === days) drawChart($('#chart'), r.points, days);
+  } catch (e) { if ($('#chart')) $('#chart').innerHTML = `<div class="empty" style="padding:60px 10px">${esc(e.message)}</div>`; }
+}
+function drawChart(el, pts, days) {
+  if (!pts || pts.length < 2) { el.innerHTML = '<div class="empty" style="padding:60px 10px">No chart data</div>'; return; }
+  const live = priceOf(F?.sym || T?.sym)?.price;
+  const data = live ? [...pts, [Date.now(), live]] : pts;
+  const W = el.clientWidth || 480, H = el.clientHeight || 170, pad = 6;
+  const ys = data.map(p => p[1]), min = Math.min(...ys), max = Math.max(...ys), rng = max - min || 1;
+  const t0 = data[0][0], t1 = data[data.length - 1][0];
+  const X = t => pad + ((t - t0) / (t1 - t0 || 1)) * (W - pad * 2);
+  const Y = v => 16 + (1 - (v - min) / rng) * (H - 32);
+  const up = ys[ys.length - 1] >= ys[0], c = up ? '#2fd27a' : '#ff5a6e';
+  const d = data.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join(' ');
+  const chg = (ys[ys.length - 1] / ys[0] - 1) * 100;
+  $('#chChg') && ($('#chChg').innerHTML = `<span class="${cls(chg)}">${pct(chg)}</span> <span class="muted">${RANGE_LABEL[days]}</span>`);
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">
+    <defs><linearGradient id="chg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".28"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
+    <line x1="0" x2="${W}" y1="${Y(max)}" y2="${Y(max)}" stroke="#1c2430" stroke-dasharray="3 4"/>
+    <line x1="0" x2="${W}" y1="${Y(min)}" y2="${Y(min)}" stroke="#1c2430" stroke-dasharray="3 4"/>
+    <text x="${W - 4}" y="${Y(max) - 4}" text-anchor="end" fill="#8392a6" font-size="10" font-family="JetBrains Mono">${px(max)}</text>
+    <text x="${W - 4}" y="${Y(min) + 12}" text-anchor="end" fill="#8392a6" font-size="10" font-family="JetBrains Mono">${px(min)}</text>
+    <path d="${d} L${X(t1)} ${H} L${X(t0)} ${H}Z" fill="url(#chg)"/>
+    <path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <line id="chX" y1="0" y2="${H}" stroke="#3a4b63" stroke-dasharray="3 3" style="display:none"/>
+    <circle id="chD" r="4.5" fill="${c}" stroke="#080b10" stroke-width="2" style="display:none"/>
+    <circle cx="${X(t1)}" cy="${Y(ys[ys.length - 1])}" r="3.5" fill="${c}"><animate attributeName="r" values="3.5;6;3.5" dur="1.6s" repeatCount="indefinite"/></circle>
+  </svg><div class="ctip" id="chT"></div>`;
+  const svg = el.querySelector('svg'), tip = $('#chT'), lx = $('#chX'), dot = $('#chD');
+  const fmtT = t => new Date(t).toLocaleString('en-IN', days === '1' ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short', ...(Number(days) <= 7 ? { hour: '2-digit', minute: '2-digit' } : { year: '2-digit' }) });
+  const move = ev => {
+    const r = svg.getBoundingClientRect(), cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+    const tx = t0 + ((cx / r.width) * W - pad) / (W - pad * 2) * (t1 - t0);
+    let best = 0; for (let i = 1; i < data.length; i++) if (Math.abs(data[i][0] - tx) < Math.abs(data[best][0] - tx)) best = i;
+    const [t, v] = data[best], x = X(t), y = Y(v);
+    lx.setAttribute('x1', x); lx.setAttribute('x2', x); lx.style.display = '';
+    dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.style.display = '';
+    tip.style.display = 'block'; tip.style.left = Math.min(Math.max((x / W) * r.width, 60), r.width - 60) + 'px';
+    tip.innerHTML = `${px(v)} <span class="sub muted">${fmtT(t)}</span>`;
+  };
+  const leave = () => { lx.style.display = 'none'; dot.style.display = 'none'; tip.style.display = 'none'; };
+  svg.addEventListener('mousemove', move); svg.addEventListener('touchmove', move, { passive: true });
+  svg.addEventListener('mouseleave', leave); svg.addEventListener('touchend', leave);
+}
+
 /* ---------- spot trade modal ---------- */
 let T = null;
 function openTrade(sym, side) {
   const a = priceOf(sym); if (!a) return;
   T = { sym, side, cls: a.cls, unit: 'qty' };
-  $('#modal').innerHTML = `<div class="modal-bg" id="mbg"><div class="card modal">
+  $('#modal').innerHTML = `<div class="modal-bg" id="mbg"><div class="card modal ${a.cls === 'crypto' ? 'wide' : ''}">
     <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
       <div class="asset">${logoHTML(a)}<div><h3>${esc(sym)}</h3><div class="sub">${esc(a.name)} · Spot</div></div></div>
       <div style="text-align:right"><div class="num" style="font-size:18px;font-weight:700" id="tPrice"></div><div class="sub" id="tStatus"></div></div>
     </div>
+    ${a.cls === 'crypto' ? chartBox(sym) : ''}
     <div class="toggle"><button class="b" data-side="buy">BUY</button><button class="s" data-side="sell">SELL</button></div>
     <div class="unit"><button data-unit="qty">Quantity</button><button data-unit="inr">Amount ₹</button></div>
     <input class="field num" id="tQty" inputmode="decimal" placeholder="0">
@@ -748,7 +830,8 @@ function openTrade(sym, side) {
   $('#tQty').oninput = updateTrade;
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { $('#tQty').value = maxQty(Number(b.dataset.f)); updateTrade(); });
   $('#tGo').onclick = submitTrade;
-  updateTrade(); $('#tQty').focus();
+  if (a.cls === 'crypto') wireChart(sym);
+  updateTrade(); if (matchMedia('(min-width:821px)').matches) $('#tQty').focus();
 }
 function closeModal() { T = null; F = null; $('#modal').innerHTML = ''; }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal').innerHTML) closeModal(); });
@@ -801,11 +884,12 @@ let F = null;
 function openFuture(sym, side) {
   const a = priceOf(sym); if (!a) return;
   F = { sym, side, lev: 5 };
-  $('#modal').innerHTML = `<div class="modal-bg" id="mbg"><div class="card modal">
+  $('#modal').innerHTML = `<div class="modal-bg" id="mbg"><div class="card modal wide">
     <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
       <div class="asset">${logoHTML(a)}<div><h3>${esc(sym)}-PERP</h3><div class="sub">${esc(a.name)} · Futures</div></div></div>
       <div style="text-align:right"><div class="num" style="font-size:18px;font-weight:700" id="fPrice"></div><div class="sub ${cls(a.change)}">${pct(a.change)} 24h</div></div>
     </div>
+    ${chartBox(sym)}
     <div class="toggle"><button class="b" data-fside="long">LONG ↑</button><button class="s" data-fside="short">SHORT ↓</button></div>
     <label class="lbl">Leverage</label>
     <div class="quick" style="margin:0 0 14px">${LEVS.map(l => `<button data-lev="${l}">${l}×</button>`).join('')}</div>
@@ -831,7 +915,8 @@ function openFuture(sym, side) {
   document.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { $('#fMargin').value = Math.floor(S.me.player.cash * Number(b.dataset.mf)); updateFuture(); });
   $('#fMargin').oninput = updateFuture;
   $('#fGo').onclick = submitFuture;
-  updateFuture(); $('#fMargin').focus();
+  wireChart(sym);
+  updateFuture(); if (matchMedia('(min-width:821px)').matches) $('#fMargin').focus();
 }
 function updateFuture() {
   if (!F || !$('#fPrice')) return;
