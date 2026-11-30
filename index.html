@@ -4,108 +4,195 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BIM Trading Championship</title>
-<meta name="description" content="Paper trading championship for BIM Trichy. ₹10 lakh virtual money, live prices, real P&L.">
+<meta name="description" content="BIM Trichy's trading championship. ₹10 lakh virtual money, live prices, spot and crypto futures, real P&L.">
+<meta name="theme-color" content="#0a0d12">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f2c14e'/%3E%3Cstop offset='1' stop-color='%23d9822b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cg fill='%231a1204'%3E%3Crect x='13' y='34' width='8' height='16' rx='2'/%3E%3Crect x='28' y='24' width='8' height='26' rx='2'/%3E%3Crect x='43' y='13' width='8' height='37' rx='2'/%3E%3C/g%3E%3Cpath d='M11 30 L26 20 L37 25 L53 9' stroke='%23fff' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
-  --bg:#0a0d12; --panel:#11161e; --panel2:#161d27; --line:#222c39; --text:#e8edf3; --muted:#8392a6;
-  --gold:#f2c14e; --up:#2fd27a; --down:#ff5a6e; --blue:#5aa2ff;
+  --bg:#080b10; --panel:#10151d; --panel2:#151c26; --line:#212b38; --text:#e8edf3; --muted:#8392a6;
+  --gold:#f2c14e; --gold2:#d9822b; --up:#2fd27a; --down:#ff5a6e; --blue:#5aa2ff;
   --mono:'JetBrains Mono',ui-monospace,monospace; --head:'Space Grotesk',system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-body{min-height:100vh;background:radial-gradient(1200px 500px at 80% -10%,#1b2433 0,transparent 60%),var(--bg)}
-button,input{font:inherit;color:inherit}
+body{min-height:100vh;overflow-x:hidden;background:radial-gradient(1000px 480px at 85% -10%,#1d2635 0,transparent 60%),radial-gradient(700px 400px at -10% 10%,#1a1a10 0,transparent 55%),var(--bg)}
+button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.wrap{max-width:1180px;margin:0 auto;padding:12px 16px 90px}
 .num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-.who b{white-space:nowrap}
 .up{color:var(--up)} .down{color:var(--down)} .muted{color:var(--muted)}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:700;letter-spacing:.2px}
-.logo{width:42px;height:42px;border-radius:10px;font-size:13px!important;background:linear-gradient(135deg,var(--gold),#d9822b);display:grid;place-items:center;color:#1a1204;font-weight:700;font-size:15px}
+.logo{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:grid;place-items:center;flex:none;box-shadow:0 6px 20px rgba(242,193,78,.25)}
+.logo svg{width:24px;height:24px}
 .brand small{display:block;font:500 11px Inter;color:var(--muted);letter-spacing:.6px;text-transform:uppercase}
-header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 18px}
-.who{display:flex;align-items:center;gap:10px;font-size:13px}
-.who b{font-weight:600}
-.btn{white-space:nowrap;border:1px solid var(--line);background:var(--panel2);padding:10px 16px;border-radius:10px;font-weight:600;transition:.15s}
-.btn:hover{border-color:#34445a}
-.btn.primary{background:var(--gold);border-color:var(--gold);color:#1a1204}
+header.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 12px}
+.who{display:flex;align-items:center;gap:8px;font-size:13px}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:#24324a;color:#cfe0ff}
+.btn{white-space:nowrap;border:1px solid var(--line);background:var(--panel2);padding:10px 16px;border-radius:10px;font-weight:600;transition:transform .12s, border-color .15s, filter .15s, background .15s}
+.btn:hover{border-color:#3a4b63}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--gold),#e9a83b);border-color:transparent;color:#1a1204}
 .btn.primary:hover{filter:brightness(1.07)}
 .btn.buy{background:var(--up);border-color:var(--up);color:#04140b}
 .btn.sell{background:var(--down);border-color:var(--down);color:#1a0306}
 .btn.small{padding:6px 12px;font-size:13px;border-radius:8px}
 .btn.ghost{background:transparent}
-.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.icon{padding:8px;width:38px;height:38px;display:grid;place-items:center;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px}
-input.field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:13px 14px;outline:none;transition:.15s}
-input.field:focus{border-color:var(--gold)}
+input.field,select.field{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;outline:none;transition:border-color .15s, box-shadow .15s}
+input.field:focus,select.field:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,193,78,.15)}
 label.lbl{display:block;font-size:12px;color:var(--muted);margin:0 0 6px;text-transform:uppercase;letter-spacing:.6px}
 .err{color:var(--down);font-size:14px;margin-top:10px;min-height:1em}
 .note{background:#2a2310;border:1px solid #5a4818;color:#f5dc97;padding:12px 14px;border-radius:10px;font-size:14px}
 
+/* ticker */
+.ticker{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:rgba(16,21,29,.7);margin-bottom:14px;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.ticker-track{display:flex;gap:26px;padding:9px 0;width:max-content;animation:tick 70s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.tk{display:flex;align-items:center;gap:7px;font-size:13px;white-space:nowrap;cursor:pointer}
+.tk b{font-family:var(--head)}
+@keyframes tick{to{transform:translateX(-50%)}}
+
 /* auth */
 .auth{min-height:100vh;display:grid;place-items:center;padding:20px}
-.auth .card{width:100%;max-width:420px;padding:28px}
-.auth h1{font-family:var(--head);font-size:28px;line-height:1.15;margin:18px 0 6px}
+.auth .card{width:100%;max-width:430px;padding:28px;animation:rise .4s ease both}
+.auth h1{font-family:var(--head);font-size:30px;line-height:1.12;margin:18px 0 8px}
 .auth p.lead{color:var(--muted);margin:0 0 22px}
 .stack>*+*{margin-top:14px}
 .codeinput{font-family:var(--mono);font-size:24px;letter-spacing:8px;text-align:center}
 .namecard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
 .namecard .n{font-family:var(--head);font-size:22px;font-weight:700}
+.feat{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 20px}
+.feat span{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);color:#c9d4e2}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* summary */
-.summary{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:12px;margin-bottom:16px}
-.stat{padding:16px 18px}
-.stat .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.summary{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.stat{padding:16px 18px;animation:rise .35s ease both;position:relative;overflow:hidden}
+.stat .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;display:flex;justify-content:space-between;align-items:center}
 .stat .v{font-family:var(--mono);font-size:20px;font-weight:700;margin-top:4px;white-space:nowrap}
-.stat.big .v{font-size:28px}
+.stat.big .v{font-size:30px}
 .stat .s{font-family:var(--mono);font-size:13px;margin-top:2px}
+.stat.big::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(242,193,78,.12),transparent 70%)}
+.rankchip{font:600 11px Inter;padding:3px 9px;border-radius:99px;background:rgba(242,193,78,.12);color:var(--gold);border:1px solid rgba(242,193,78,.3);text-transform:none;letter-spacing:0;cursor:pointer}
 
 /* tabs */
-.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
-.tab{background:none;border:0;padding:10px 14px;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tab{background:none;border:0;padding:10px 14px;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s}
+.tab:hover{color:var(--text)}
 .tab.on{color:var(--text);border-bottom-color:var(--gold)}
-.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:12px}
-.seg button{background:none;border:0;padding:7px 14px;border-radius:8px;color:var(--muted);font-weight:600;font-size:14px}
-.seg button.on{background:var(--panel2);color:var(--text)}
+.tab .badge{font-size:10px;background:var(--gold);color:#1a1204;border-radius:99px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{background:none;border:0;padding:7px 14px;border-radius:8px;color:var(--muted);font-weight:600;font-size:14px;transition:background .15s,color .15s}
+.seg button.on{background:var(--panel2);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+.search{flex:1;min-width:160px;max-width:280px;position:relative}
+.search input{padding-left:36px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5}
+select.field{width:auto;padding:10px 12px}
 
 table{width:100%;border-collapse:collapse}
 th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);text-align:right;font-weight:600;padding:10px 14px;border-bottom:1px solid var(--line)}
-td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:right}
+td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:right;transition:background .2s}
 th:first-child,td:first-child{text-align:left}
 tr:last-child td{border-bottom:0}
-tbody tr:hover{background:#131a24}
+tbody tr{animation:fadein .3s ease both}
+tbody tr:hover td{background:#131b26}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.asset{display:flex;align-items:center;gap:11px}
+.alogo{width:34px;height:34px;border-radius:50%;flex:none;background:#fff;object-fit:contain;padding:3px;box-shadow:0 0 0 1px var(--line)}
+.alogo.crypto{padding:0;background:transparent}
+.ainit{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 12px var(--head);color:#fff}
 .sym{font-weight:700;font-family:var(--head)}
 .sub{font-size:12px;color:var(--muted)}
 .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
 .pill.open{color:var(--up);border-color:#1d5a3a}
+.chg{display:inline-block;font-family:var(--mono);font-size:13px;padding:3px 8px;border-radius:7px;min-width:72px;text-align:center}
+.chg.up{background:rgba(47,210,122,.1)} .chg.down{background:rgba(255,90,110,.1)}
+.flash-up{animation:fu 1.1s ease} .flash-down{animation:fd 1.1s ease}
+@keyframes fu{0%{background:rgba(47,210,122,.35);border-radius:6px}100%{background:transparent}}
+@keyframes fd{0%{background:rgba(255,90,110,.35);border-radius:6px}100%{background:transparent}}
+.spark{display:block}
 .tablewrap{overflow-x:auto}
 .empty{padding:40px 16px;text-align:center;color:var(--muted)}
+.actions{display:flex;gap:6px;justify-content:flex-end}
+.btn.mini-buy{background:rgba(47,210,122,.12);border-color:rgba(47,210,122,.35);color:var(--up)}
+.btn.mini-sell{background:rgba(255,90,110,.1);border-color:rgba(255,90,110,.3);color:var(--down)}
+.btn.mini-buy:hover{background:rgba(47,210,122,.22)} .btn.mini-sell:hover{background:rgba(255,90,110,.2)}
+.skel{height:14px;border-radius:6px;background:linear-gradient(90deg,#151c26 25%,#1d2633 50%,#151c26 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* futures */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fgrid>*,.pgrid>*{min-width:0}
+.sym{white-space:nowrap}
+.fpos{padding:14px 16px;border-bottom:1px solid var(--line);animation:rise .3s ease both}
+.fpos:last-child{border-bottom:0}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sidetag{font:700 11px Inter;padding:2px 8px;border-radius:6px;text-transform:uppercase;letter-spacing:.5px}
+.sidetag.long{background:rgba(47,210,122,.15);color:var(--up)} .sidetag.short{background:rgba(255,90,110,.15);color:var(--down)}
+.fstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;font-size:12px}
+.fstats div b{display:block;font-family:var(--mono);font-size:13px;color:var(--text);font-weight:600}
+.liqbar{height:5px;border-radius:9px;background:#1c2430;margin-top:10px;overflow:hidden}
+.liqbar i{display:block;height:100%;border-radius:9px;transition:width .5s}
+.info{padding:14px 16px;font-size:13px;color:#c9d4e2;line-height:1.55}
+.info b{color:var(--gold)}
+
+/* portfolio */
+.pgrid{display:grid;grid-template-columns:290px 1fr;gap:14px;align-items:start}
+.donut-wrap{padding:18px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.legend{width:100%;display:grid;gap:7px;font-size:13px}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend i{width:10px;height:10px;border-radius:3px;flex:none}
+.legend span:last-child{margin-left:auto;font-family:var(--mono)}
 
 /* leaderboard */
-.lbrow td{padding:14px}
-.rank{font-family:var(--mono);font-weight:700;width:40px;display:inline-block}
-.r1 .rank{color:var(--gold)} .r2 .rank{color:#cfd8e3} .r3 .rank{color:#d39463}
-.meline{background:#14202f}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:12px;align-items:end;margin-bottom:14px}
+.pod{text-align:center;padding:16px 10px;border-radius:16px;background:var(--panel);border:1px solid var(--line);animation:rise .4s ease both}
+.pod .medal{font-size:30px;line-height:1}
+.pod .nm{font-family:var(--head);font-weight:700;margin-top:6px;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .pf{font-family:var(--mono);font-weight:700;margin-top:4px}
+.pod.p1{padding-top:26px;border-color:rgba(242,193,78,.45);background:linear-gradient(180deg,rgba(242,193,78,.12),var(--panel) 60%)}
+.pod.p2{border-color:#4a5566} .pod.p3{border-color:#6b4a2e}
+.lbrow td{padding:13px 14px}
+.rank{font-family:var(--mono);font-weight:700;width:38px;display:inline-block;color:var(--muted)}
+.meline td{background:#132033}
 
 /* modal */
-.modal-bg{position:fixed;inset:0;background:rgba(3,6,10,.72);display:grid;place-items:center;padding:16px;z-index:50;backdrop-filter:blur(4px)}
-.modal{width:100%;max-width:420px;padding:22px}
+.modal-bg{position:fixed;inset:0;background:rgba(3,6,10,.72);display:grid;place-items:center;padding:16px;z-index:50;backdrop-filter:blur(5px);animation:fadein .2s ease}
+.modal{width:100%;max-width:440px;padding:22px;animation:pop .22s cubic-bezier(.2,.9,.3,1.2) both;max-height:92vh;overflow:auto}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:none}}
 .modal h3{margin:0;font-family:var(--head);font-size:22px}
 .toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:4px;border-radius:10px;border:1px solid var(--line);margin:16px 0}
-.toggle button{border:0;background:none;padding:9px;border-radius:7px;font-weight:700;color:var(--muted)}
+.toggle button{border:0;background:none;padding:9px;border-radius:7px;font-weight:700;color:var(--muted);transition:background .15s,color .15s}
 .toggle button.on.b{background:var(--up);color:#04140b}
 .toggle button.on.s{background:var(--down);color:#1a0306}
 .row{display:flex;justify-content:space-between;font-size:14px;padding:5px 0}
 .quick{display:flex;gap:6px;margin-top:8px}
 .quick button{flex:1;padding:6px;font-size:12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font-weight:600}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:12px 18px;border-radius:12px;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:90vw}
+.quick button.on{border-color:var(--gold);color:var(--gold);background:rgba(242,193,78,.08)}
+.unit{display:flex;gap:6px;margin-bottom:8px}
+.unit button{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--muted);font-weight:600}
+.unit button.on{color:var(--text);border-color:#3a4b63;background:var(--panel2)}
+
+.toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:grid;gap:8px;z-index:60;width:max-content;max-width:92vw}
+.toast{background:var(--panel2);border:1px solid var(--line);padding:12px 16px;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;gap:10px;align-items:center;animation:pop .25s ease both;font-size:14px}
+.toast.ok{border-color:#1d5a3a} .toast.bad{border-color:#6a2430}
 .foot{color:var(--muted);font-size:12px;text-align:center;padding:24px 0 8px}
 
-@media (max-width:760px){
+.bottomnav{display:none}
+@media (max-width:1100px){.hide-md{display:none}}
+@media (max-width:820px){
+  .perp{display:none}
+  .fgrid td:nth-child(3), .fgrid th:nth-child(3){display:none}
+  .wrap{padding:10px 12px 90px}
   .summary{grid-template-columns:repeat(3,1fr);gap:8px}
   .stat.big{grid-column:1/-1}
   .stat{padding:12px}
@@ -115,31 +202,57 @@ tbody tr:hover{background:#131a24}
   header.top .brand{font-size:14px}
   .hide-sm{display:none}
   td,th{padding:10px 8px}
-  .who .em{display:none}
+  .who .nm{display:none}
+  .tabs{display:none}
+  .fgrid,.pgrid{grid-template-columns:1fr}
+  .fstats{grid-template-columns:repeat(2,1fr)}
+  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(10,13,18,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .bottomnav button{flex:1;background:none;border:0;color:var(--muted);font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0}
+  .bottomnav button.on{color:var(--gold)}
+  .bottomnav svg{width:20px;height:20px}
+  .podium{gap:6px}
+  .pod .nm{font-size:12px}
+  .actions .btn{padding:6px 9px}
 }
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app"><div class="auth"><div class="muted">Loading…</div></div></div>
 <div id="modal"></div>
-<div id="toast"></div>
+<div class="toasts" id="toasts"></div>
 
 <script>
 const STARTING = 1000000;
-const S = { sb:null, session:null, me:null, prices:null, tab:'markets', seg:'crypto', lb:null, login:{step:'email',email:''}, onboard:null, timers:[] };
+const LEVS = [2, 5, 10, 20];
+const S = { sb:null, session:null, me:null, prices:null, tab:'markets', seg:'crypto', q:'', sort:'default', lb:null, login:{step:'email',email:''}, onboard:null, timers:[], prev:{}, hist:{}, shownNW:null };
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const inr = (n, d) => n == null || isNaN(n) ? '—' : '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: d ?? 2, maximumFractionDigits: d ?? 2 });
-const px = n => n == null ? '—' : inr(n, n < 1 ? 4 : 2);
-const pct = n => n == null || isNaN(n) ? '—' : (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
-const signInr = n => (n >= 0 ? '+' : '−') + inr(Math.abs(n));
+const inr = (n, d) => n == null || isNaN(n) ? '—' : (n < 0 ? '−' : '') + '₹' + Math.abs(Number(n)).toLocaleString('en-IN', { minimumFractionDigits: d ?? 2, maximumFractionDigits: d ?? 2 });
+const px = n => n == null ? '—' : inr(n, n < 1 ? 4 : n < 100 ? 3 : 2);
+const pct = n => n == null || isNaN(n) ? '—' : (n >= 0 ? '+' : '−') + Math.abs(n).toFixed(2) + '%';
+const signInr = (n, d) => (n >= 0 ? '+' : '−') + inr(Math.abs(n), d);
 const cls = n => n > 0 ? 'up' : n < 0 ? 'down' : '';
 const fmtQty = q => Number(q).toLocaleString('en-IN', { maximumFractionDigits: 6 });
 const isBim = e => /^[^@\s]+@bim\.edu$/i.test(e.trim());
+const ICON = {
+  logo: '<svg viewBox="0 0 24 24" fill="none"><path d="M5 18V13M10.5 18V9M16 18V6" stroke="#1a1204" stroke-width="3" stroke-linecap="round"/><path d="M4 10l6-4 4 2 6-5" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  refresh: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>',
+  search: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg>',
+  markets: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>',
+  futures: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+  portfolio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>',
+  leaderboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 21V11H3v10zM15 21V5h-6v16zM21 21v-7h-6v7z"/></svg>',
+  history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+};
+const TABS = [['markets','Markets'],['futures','Futures'],['portfolio','Portfolio'],['leaderboard','Leaderboard'],['history','History']];
 
-function toast(msg, ms = 3500) {
-  $('#toast').innerHTML = `<div class="toast">${msg}</div>`;
-  clearTimeout(toast.t); toast.t = setTimeout(() => $('#toast').innerHTML = '', ms);
+function toast(msg, kind = 'ok', ms = 3800) {
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.innerHTML = (kind === 'ok' ? '✅' : kind === 'bad' ? '⚠️' : 'ℹ️') + '<span>' + msg + '</span>';
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = 0; setTimeout(() => el.remove(), 300); }, ms);
 }
 
 async function api(path, opts = {}) {
@@ -151,12 +264,32 @@ async function api(path, opts = {}) {
   return j;
 }
 
-/* ---------------- boot ---------------- */
+/* ---------- logos & sparklines ---------- */
+function hue(s) { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+function initials(a) { return `<div class="ainit" style="background:hsl(${hue(a.sym)} 45% 35%)">${esc(a.sym.slice(0, 3))}</div>`; }
+function logoHTML(a) {
+  if (!a?.logo) return initials(a || { sym: '?' });
+  return `<img class="alogo ${a.cls === 'crypto' ? 'crypto' : ''}" src="${esc(a.logo)}" alt="" loading="lazy" onerror="this.outerHTML=window.__init('${esc(a.sym)}')">`;
+}
+window.__init = sym => initials({ sym });
+function sparkSVG(arr, w = 90, h = 28) {
+  if (!arr || arr.length < 2) return `<svg class="spark" width="${w}" height="${h}"></svg>`;
+  const min = Math.min(...arr), max = Math.max(...arr), r = max - min || 1;
+  const pts = arr.map((v, i) => [(i / (arr.length - 1)) * w, h - 2 - ((v - min) / r) * (h - 4)]);
+  const up = arr[arr.length - 1] >= arr[0];
+  const c = up ? 'var(--up)' : 'var(--down)';
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const id = 'g' + Math.random().toString(36).slice(2, 7);
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${up ? '#2fd27a' : '#ff5a6e'}" stop-opacity=".25"/><stop offset="1" stop-opacity="0" stop-color="#000"/></linearGradient></defs><path d="${d} L${w} ${h} L0 ${h}Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+}
+const sparkOf = a => a.spark?.length ? a.spark : S.hist[a.sym];
+
+/* ---------- boot ---------- */
 async function boot() {
   let cfg;
   try { cfg = await api('/api/config'); } catch { cfg = {}; }
   if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
-    $('#app').innerHTML = `<div class="auth"><div class="card"><h1>Setup needed</h1><p class="lead">SUPABASE_URL and SUPABASE_ANON_KEY are not set in Vercel yet.</p></div></div>`;
+    $('#app').innerHTML = `<div class="auth"><div class="card"><h1>Setup needed</h1><p class="lead">The Supabase keys are not set in Vercel yet.</p></div></div>`;
     return;
   }
   S.sb = supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
@@ -174,14 +307,16 @@ async function route() {
   if (!S.me.registered) return renderOnboard();
   renderMain();
   refreshPrices();
+  loadLeaderboard();
   S.timers.push(setInterval(refreshPrices, 15000));
-  S.timers.push(setInterval(() => { if (S.tab === 'leaderboard') loadLeaderboard(); }, 30000));
+  S.timers.push(setInterval(loadLeaderboard, 30000));
+  S.timers.push(setInterval(refreshMe, 30000));
 }
 
-/* ---------------- login ---------------- */
+/* ---------- login ---------- */
 function authShell(inner) {
   return `<div class="auth"><div class="card">
-    <div class="brand"><div class="logo">BIM</div><div>BIM Trading Championship<small>BIM Trichy · Paper trading</small></div></div>
+    <div class="brand"><div class="logo">${ICON.logo}</div><div>BIM Trading Championship<small>BIM Trichy · Live markets</small></div></div>
     ${inner}</div></div>`;
 }
 
@@ -190,7 +325,8 @@ function renderLogin(err = '') {
   if (L.step === 'email') {
     $('#app').innerHTML = authShell(`
       <h1>₹10 lakh. Real prices.<br>Who trades best?</h1>
-      <p class="lead">Every player gets ₹10,00,000 of virtual money to trade crypto, Indian and US stocks at live prices.</p>
+      <p class="lead">Every player gets ₹10,00,000 of virtual money. Trade crypto, Indian and US stocks at live prices, or go long and short on crypto futures.</p>
+      <div class="feat"><span>🪙 10 cryptos</span><span>🇮🇳 Top 20 NSE</span><span>🇺🇸 Top 5 US</span><span>⚡ Futures up to 20×</span></div>
       <form id="f" class="stack">
         <div><label class="lbl">Your BIM email</label>
         <input class="field" id="email" type="email" autocomplete="email" placeholder="yourname_43@bim.edu" value="${esc(L.email)}" required></div>
@@ -214,7 +350,7 @@ function renderLogin(err = '') {
       <div class="note">📬 <b>Check your Junk / Spam folder.</b> Outlook usually puts the code there. It can take up to a minute to arrive.</div>
       <form id="f" class="stack" style="margin-top:16px">
         <div><label class="lbl">Login code</label>
-        <input class="field codeinput" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••••" required></div>
+        <input class="field codeinput" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="••••••••" required></div>
         <button class="btn primary" style="width:100%" id="go">Log in</button>
         <div style="display:flex;justify-content:space-between">
           <button type="button" class="btn ghost small" id="back">← Change email</button>
@@ -227,7 +363,7 @@ function renderLogin(err = '') {
     $('#resend').onclick = async () => {
       const { error } = await S.sb.auth.signInWithOtp({ email: L.email, options: { shouldCreateUser: true } });
       $('#err').textContent = error ? error.message : '';
-      if (!error) toast('New code sent. Check Junk / Spam.');
+      if (!error) toast('New code sent. Check Junk / Spam.', 'info');
     };
     $('#f').onsubmit = async ev => {
       ev.preventDefault();
@@ -240,7 +376,7 @@ function renderLogin(err = '') {
   }
 }
 
-/* ---------------- onboarding ---------------- */
+/* ---------- onboarding ---------- */
 function renderOnboard(err = '') {
   const O = S.onboard;
   if (!O) {
@@ -280,152 +416,323 @@ function renderOnboard(err = '') {
   }
 }
 
-async function logout() { await S.sb.auth.signOut(); S.session = null; S.me = null; S.onboard = null; route(); }
+async function logout() { await S.sb.auth.signOut(); S.session = null; S.me = null; S.onboard = null; S.lb = null; route(); }
 
-/* ---------------- main ---------------- */
+/* ---------- maths ---------- */
 const priceOf = sym => S.prices?.assets.find(a => a.sym === sym);
-
+function futPnl(f) {
+  const p = priceOf(f.symbol)?.price ?? f.entry;
+  const pnl = f.qty * (p - f.entry) * (f.side === 'long' ? 1 : -1);
+  const eq = Math.max(f.margin + pnl, 0);
+  return { p, pnl: eq - f.margin, eq, roe: (eq - f.margin) / f.margin * 100 };
+}
 function totals() {
   const cash = S.me.player.cash;
-  let holdVal = 0, cost = 0;
+  let spot = 0, cost = 0, fut = 0, futMargin = 0;
   for (const h of S.me.holdings) {
     const p = priceOf(h.symbol)?.price ?? h.avg_cost;
-    holdVal += h.qty * p; cost += h.qty * h.avg_cost;
+    spot += h.qty * p; cost += h.qty * h.avg_cost;
   }
-  const value = cash + holdVal;
-  return { cash, holdVal, cost, value, pnl: value - STARTING, pnlPct: (value / STARTING - 1) * 100 };
+  for (const f of S.me.futures || []) { fut += futPnl(f).eq; futMargin += f.margin; }
+  const value = cash + spot + fut;
+  return { cash, spot, cost, fut, futMargin, value, pnl: value - STARTING, pnlPct: (value / STARTING - 1) * 100, open: spot - cost + fut - futMargin };
 }
 
+/* ---------- main ---------- */
 function renderMain() {
   const p = S.me.player;
+  const ini = p.name.split(/\s+/).map(w => w[0]).slice(0, 2).join('');
   $('#app').innerHTML = `<div class="wrap">
     <header class="top">
-      <div class="brand"><div class="logo">BIM</div><div>BIM Trading Championship<small>Paper trading · live prices</small></div></div>
-      <div class="who"><div style="text-align:right"><b>${esc(p.name)}</b><div class="muted num em">${p.roll}</div></div><button class="btn small" id="out">Log out</button></div>
+      <div class="brand"><div class="logo">${ICON.logo}</div><div>BIM Trading Championship<small>BIM Trichy · Live markets</small></div></div>
+      <div class="who">
+        <button class="btn icon" id="refresh" title="Refresh prices and balances">${ICON.refresh}</button>
+        <div style="text-align:right" class="nm"><b>${esc(p.name)}</b><div class="muted num">${p.roll}</div></div>
+        <div class="avatar" title="${esc(p.name)}">${esc(ini)}</div>
+        <button class="btn small" id="out">Log out</button>
+      </div>
     </header>
+    <div class="ticker" id="ticker"></div>
     <section class="summary" id="summary"></section>
-    <nav class="tabs">
-      ${['markets','portfolio','leaderboard','history'].map(t => `<button class="tab ${S.tab===t?'on':''}" data-tab="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}
-    </nav>
+    <nav class="tabs" id="tabs"></nav>
     <section id="panel"></section>
-    <div class="foot">Spot trading only · No leverage, no short selling, no fees · Prices: CoinGecko & Yahoo Finance, US stocks converted at live USD/INR<span id="upd"></span></div>
-  </div>`;
+    <div class="foot">Spot and crypto futures · No fees · Prices from CoinGecko and Google Finance (stocks ~1 min) · US stocks at live USD/INR<span id="upd"></span></div>
+  </div>
+  <nav class="bottomnav" id="bnav"></nav>`;
   $('#out').onclick = logout;
-  document.querySelectorAll('.tab').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; renderMain(); if (S.tab === 'leaderboard') loadLeaderboard(); });
-  renderSummary(); renderPanel();
+  $('#refresh').onclick = manualRefresh;
+  renderTabs(); renderTicker(); renderSummary(); renderPanel();
+}
+
+function renderTabs() {
+  const n = (S.me.futures || []).length;
+  const label = (k, v) => v + (k === 'futures' && n ? `<span class="badge">${n}</span>` : '');
+  $('#tabs').innerHTML = TABS.map(([k, v]) => `<button class="tab ${S.tab === k ? 'on' : ''}" data-tab="${k}">${label(k, v)}</button>`).join('');
+  $('#bnav').innerHTML = TABS.map(([k, v]) => `<button class="${S.tab === k ? 'on' : ''}" data-tab="${k}">${ICON[k]}${v}</button>`).join('');
+  document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; renderTabs(); renderPanel(); window.scrollTo({ top: 0, behavior: 'smooth' }); if (S.tab === 'leaderboard') loadLeaderboard(); });
+}
+
+async function manualRefresh() {
+  const b = $('#refresh'); b.classList.add('spin'); b.disabled = true;
+  try { await Promise.all([refreshPrices(true), refreshMe(), loadLeaderboard()]); toast('Prices and balances refreshed', 'info', 2000); }
+  finally { b.classList.remove('spin'); b.disabled = false; }
+}
+
+function renderTicker() {
+  const el = $('#ticker'); if (!el) return;
+  if (!S.prices) { el.innerHTML = '<div class="ticker-track"><span class="tk muted">Loading live prices…</span></div>'; return; }
+  const items = S.prices.assets.filter(a => a.price).map(a => `<span class="tk" data-go="${esc(a.sym)}">${logoHTML(a).replace('class="alogo', 'style="width:18px;height:18px;padding:1px" class="alogo').replace('class="ainit"', 'class="ainit" style="width:18px;height:18px;font-size:8px"')}<b>${esc(a.sym)}</b><span class="num">${px(a.price)}</span><span class="num ${cls(a.change)}">${pct(a.change)}</span></span>`).join('');
+  el.innerHTML = `<div class="ticker-track">${items}${items}</div>`;
+  el.querySelectorAll('[data-go]').forEach(t => t.onclick = () => openTrade(t.dataset.go, 'buy'));
+}
+
+function animateNumber(el, from, to, fmt, ms = 700) {
+  if (from == null || Math.abs(to - from) < 0.005) { el.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
 }
 
 function renderSummary() {
   const el = $('#summary'); if (!el) return;
   const t = totals();
+  const me = S.lb?.me;
   el.innerHTML = `
-    <div class="card stat big"><div class="k">Net worth</div><div class="v">${inr(t.value)}</div><div class="s ${cls(t.pnl)}">${signInr(t.pnl)} (${pct(t.pnlPct)})</div></div>
+    <div class="card stat big"><div class="k">Net worth ${me ? `<span class="rankchip" id="rankchip">🏆 Rank #${me.rank} of ${S.lb.players}</span>` : ''}</div><div class="v" id="nw"></div><div class="s ${cls(t.pnl)}">${signInr(t.pnl)} (${pct(t.pnlPct)}) all-time</div></div>
     <div class="card stat"><div class="k">Cash</div><div class="v">${inr(t.cash, 0)}</div></div>
-    <div class="card stat"><div class="k">Holdings</div><div class="v">${inr(t.holdVal, 0)}</div></div>
-    <div class="card stat"><div class="k">Unrealised P&L</div><div class="v ${cls(t.holdVal - t.cost)}">${signInr(t.holdVal - t.cost).replace(/\.\d\d$/, '')}</div></div>`;
+    <div class="card stat"><div class="k">Spot</div><div class="v">${inr(t.spot, 0)}</div></div>
+    <div class="card stat"><div class="k">Futures</div><div class="v ${cls(t.fut - t.futMargin)}">${inr(t.fut, 0)}</div></div>`;
+  animateNumber($('#nw'), S.shownNW, t.value, v => inr(v));
+  S.shownNW = t.value;
+  if ($('#rankchip')) $('#rankchip').onclick = () => { S.tab = 'leaderboard'; renderTabs(); renderPanel(); };
   if (S.prices && $('#upd')) $('#upd').textContent = ' · Updated ' + new Date(S.prices.ts).toLocaleTimeString('en-IN');
 }
 
 function renderPanel() {
   const el = $('#panel'); if (!el) return;
-  if (S.tab === 'markets') return renderMarkets(el);
-  if (S.tab === 'portfolio') return renderPortfolio(el);
-  if (S.tab === 'leaderboard') return renderLeaderboard(el);
-  return renderHistory(el);
+  ({ markets: renderMarkets, futures: renderFutures, portfolio: renderPortfolio, leaderboard: renderLeaderboard, history: renderHistory })[S.tab](el);
 }
 
+/* ---------- markets ---------- */
+function skeletonRows(n, cols) {
+  return Array.from({ length: n }, () => `<tr>${Array.from({ length: cols }, (_, i) => `<td><div class="skel" style="width:${i ? 70 : 140}px;${i ? 'margin-left:auto' : ''}"></div></td>`).join('')}</tr>`).join('');
+}
 function renderMarkets(el) {
-  const segs = { crypto: 'Crypto', in: 'India (NSE)', us: 'USA' };
-  const list = (S.prices?.assets || []).filter(a => a.cls === S.seg);
+  const segs = { crypto: '🪙 Crypto', in: '🇮🇳 India', us: '🇺🇸 USA' };
+  if (!el.querySelector('#mk-body') || el.dataset.view !== 'markets') {
+    el.dataset.view = 'markets';
+    el.innerHTML = `
+      <div class="toolbar">
+        <div class="seg" id="segs">${Object.entries(segs).map(([k, v]) => `<button class="${S.seg === k ? 'on' : ''}" data-seg="${k}">${v}</button>`).join('')}</div>
+        <div class="search">${ICON.search}<input class="field" id="q" placeholder="Search assets" value="${esc(S.q)}"></div>
+        <select class="field" id="sort">
+          <option value="default">Sort: Default</option><option value="gain">Top gainers</option><option value="loss">Top losers</option><option value="price">Highest price</option><option value="name">Name A–Z</option>
+        </select>
+      </div>
+      <div class="card tablewrap"><table><thead><tr><th>Asset</th><th>Price (₹)</th><th class="hide-sm">${S.seg === 'crypto' ? '7d' : 'Today'}</th><th>${S.seg === 'crypto' ? '24h' : 'Day'}</th><th class="hide-sm">Market</th><th class="hide-sm"></th></tr></thead><tbody id="mk-body"></tbody></table></div>
+      <p class="muted" style="font-size:13px;margin-top:10px" id="mk-note"></p>`;
+    $('#sort').value = S.sort;
+    el.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => { S.seg = b.dataset.seg; el.dataset.view = ''; renderMarkets(el); });
+    $('#q').oninput = e => { S.q = e.target.value; fillMarkets(); };
+    $('#sort').onchange = e => { S.sort = e.target.value; fillMarkets(); };
+  }
+  fillMarkets();
+}
+function fillMarkets() {
+  const body = $('#mk-body'); if (!body) return;
+  if (!S.prices) { body.innerHTML = skeletonRows(6, 6); return; }
   const held = Object.fromEntries(S.me.holdings.map(h => [h.symbol, h.qty]));
-  el.innerHTML = `
-    <div class="seg">${Object.entries(segs).map(([k, v]) => `<button class="${S.seg===k?'on':''}" data-seg="${k}">${v}</button>`).join('')}</div>
-    <div class="card tablewrap">${!S.prices ? '<div class="empty">Loading live prices…</div>' : `
-    <table><thead><tr><th>Asset</th><th>Price (₹)</th><th class="hide-sm">${S.seg==='crypto'?'24h':'Day'}</th><th class="hide-sm">Market</th><th></th></tr></thead><tbody>
-    ${list.map(a => `<tr>
-      <td><div class="sym">${esc(a.sym)}</div><div class="sub">${esc(a.name)}${held[a.sym] ? ` · you hold ${fmtQty(held[a.sym])}` : ''}</div></td>
-      <td class="num">${px(a.price)}${a.native ? `<div class="sub">$${a.native.toFixed(2)}</div>` : ''}</td>
-      <td class="num hide-sm ${cls(a.change)}">${pct(a.change)}</td>
-      <td class="hide-sm"><span class="pill ${a.open?'open':''}">${a.open ? '● Open' : 'Closed'}</span></td>
-      <td><button class="btn small" data-trade="${esc(a.sym)}">Trade</button></td>
-    </tr>`).join('')}
-    </tbody></table>`}</div>
-    ${S.seg !== 'crypto' ? `<p class="muted" style="font-size:13px;margin-top:10px">${S.seg==='in' ? 'NSE: 9:15 AM – 3:30 PM IST, Mon–Fri. Whole shares only.' : 'US: about 8:00 PM – 2:30 AM IST, Mon–Fri (7:00 PM – 1:30 AM during US summer time). Fractional shares allowed.'} Trades are only accepted while the market is open.</p>` : '<p class="muted" style="font-size:13px;margin-top:10px">Crypto trades 24×7. Fractional quantities allowed.</p>'}`;
-  el.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => { S.seg = b.dataset.seg; renderPanel(); });
-  el.querySelectorAll('[data-trade]').forEach(b => b.onclick = () => openTrade(b.dataset.trade, 'buy'));
+  const q = S.q.trim().toLowerCase();
+  let list = S.prices.assets.filter(a => a.cls === S.seg && (!q || a.sym.toLowerCase().includes(q) || a.name.toLowerCase().includes(q)));
+  const by = { gain: (a, b) => (b.change ?? -1e9) - (a.change ?? -1e9), loss: (a, b) => (a.change ?? 1e9) - (b.change ?? 1e9), price: (a, b) => (b.price || 0) - (a.price || 0), name: (a, b) => a.sym.localeCompare(b.sym) }[S.sort];
+  if (by) list = [...list].sort(by);
+  body.innerHTML = list.length ? list.map(a => {
+    const dir = S.prev[a.sym] != null && a.price != null && a.price !== S.prev[a.sym] ? (a.price > S.prev[a.sym] ? 'flash-up' : 'flash-down') : '';
+    return `<tr data-row="${esc(a.sym)}" style="cursor:pointer">
+      <td><div class="asset">${logoHTML(a)}<div><div class="sym">${esc(a.sym)}${held[a.sym] ? ' <span class="rankchip" style="font-size:10px;padding:1px 6px">held</span>' : ''}</div><div class="sub">${esc(a.name)}</div></div></div></td>
+      <td class="num"><span class="${dir}">${px(a.price)}</span>${a.native ? `<div class="sub">$${a.native.toFixed(2)}</div>` : ''}</td>
+      <td class="hide-sm">${sparkSVG(sparkOf(a))}</td>
+      <td><span class="chg ${cls(a.change)}">${pct(a.change)}</span></td>
+      <td class="hide-sm"><span class="pill ${a.open ? 'open' : ''}">${a.open ? '● Open' : 'Closed'}</span></td>
+      <td class="hide-sm"><div class="actions"><button class="btn small mini-buy" data-buy="${esc(a.sym)}">Buy</button><button class="btn small mini-sell" data-sell="${esc(a.sym)}" ${held[a.sym] ? '' : 'disabled'}>Sell</button></div></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="6" class="empty">No assets match "${esc(S.q)}"</td></tr>`;
+  body.querySelectorAll('[data-buy]').forEach(b => b.onclick = e => { e.stopPropagation(); openTrade(b.dataset.buy, 'buy'); });
+  body.querySelectorAll('[data-sell]').forEach(b => b.onclick = e => { e.stopPropagation(); openTrade(b.dataset.sell, 'sell'); });
+  body.querySelectorAll('[data-row]').forEach(r => r.onclick = () => openTrade(r.dataset.row, 'buy'));
+  $('#mk-note').textContent = S.seg === 'crypto' ? 'Crypto trades 24×7. Fractional quantities allowed. Want leverage? Use the Futures tab.'
+    : S.seg === 'in' ? 'NSE: 9:15 AM – 3:30 PM IST, Mon–Fri. Whole shares only. Trades are accepted only while the market is open.'
+    : 'US: about 8:00 PM – 2:30 AM IST, Mon–Fri (7:00 PM – 1:30 AM in US summer). Fractional shares allowed.';
 }
 
+/* ---------- futures ---------- */
+function renderFutures(el) {
+  el.dataset.view = 'futures';
+  const cryptos = (S.prices?.assets || []).filter(a => a.cls === 'crypto');
+  const pos = S.me.futures || [];
+  el.innerHTML = `<div class="fgrid">
+    <div>
+      <div class="card info" style="margin-bottom:14px">⚡ <b>Crypto futures</b>: go <span class="up">Long</span> if you think the price will rise, <span class="down">Short</span> if you think it will fall. Pick 2×–20× leverage: profits <i>and</i> losses are multiplied. If the loss reaches 90% of your margin, the position is <b>liquidated</b> and the margin is lost. No funding fees.</div>
+      <div class="card tablewrap"><table><thead><tr><th>Contract</th><th>Price (₹)</th><th>24h</th><th></th></tr></thead><tbody>
+      ${S.prices ? cryptos.map(a => `<tr>
+        <td><div class="asset">${logoHTML(a)}<div><div class="sym">${esc(a.sym)}<span class="muted perp" style="font-weight:500">-PERP</span></div><div class="sub">${esc(a.name)}</div></div></div></td>
+        <td class="num">${px(a.price)}</td>
+        <td><span class="chg ${cls(a.change)}">${pct(a.change)}</span></td>
+        <td><div class="actions"><button class="btn small mini-buy" data-long="${a.sym}">Long</button><button class="btn small mini-sell" data-short="${a.sym}">Short</button></div></td>
+      </tr>`).join('') : skeletonRows(5, 4)}
+      </tbody></table></div>
+    </div>
+    <div class="card" style="align-self:start">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center"><b>Open positions</b><span class="muted" style="font-size:13px">${pos.length} open</span></div>
+      ${pos.length ? pos.map(f => {
+        const r = futPnl(f);
+        const dist = f.side === 'long' ? (r.p - f.liq_price) / (f.entry - f.liq_price) : (f.liq_price - r.p) / (f.liq_price - f.entry);
+        const safe = Math.max(0, Math.min(1, dist));
+        const barC = safe > .6 ? 'var(--up)' : safe > .3 ? 'var(--gold)' : 'var(--down)';
+        const a = priceOf(f.symbol);
+        return `<div class="fpos">
+          <div class="fhead"><div class="asset">${logoHTML(a || { sym: f.symbol })}<div><div class="sym">${esc(f.symbol)} <span class="sidetag ${f.side}">${f.side} ${f.leverage}×</span></div><div class="sub">Margin ${inr(f.margin, 0)}</div></div></div>
+          <div style="text-align:right"><div class="num ${cls(r.pnl)}" style="font-weight:700">${signInr(r.pnl)}</div><div class="num sub ${cls(r.pnl)}">${pct(r.roe)} ROE</div></div></div>
+          <div class="fstats"><div class="muted">Entry<b>${px(f.entry)}</b></div><div class="muted">Mark<b>${px(r.p)}</b></div><div class="muted">Liq. price<b style="color:var(--down)">${px(f.liq_price)}</b></div><div class="muted">Size<b>${fmtQty(f.qty)}</b></div></div>
+          <div class="liqbar" title="Distance to liquidation"><i style="width:${(safe * 100).toFixed(0)}%;background:${barC}"></i></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="sub">Safety from liquidation: ${(safe * 100).toFixed(0)}%</span><button class="btn small" data-close="${f.id}">Close at market</button></div>
+        </div>`;
+      }).join('') : '<div class="empty">No open futures.<br>Pick a coin and go Long or Short.</div>'}
+    </div>
+  </div>`;
+  el.querySelectorAll('[data-long]').forEach(b => b.onclick = () => openFuture(b.dataset.long, 'long'));
+  el.querySelectorAll('[data-short]').forEach(b => b.onclick = () => openFuture(b.dataset.short, 'short'));
+  el.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeFuture(Number(b.dataset.close), b));
+}
+
+async function closeFuture(id, btn) {
+  btn.disabled = true; btn.textContent = 'Closing…';
+  try {
+    const r = await api('/api/futures', { method: 'POST', body: { action: 'close', id } });
+    toast(`Closed ${esc(r.symbol)} ${r.side} at ${px(r.price)} · P&L <b class="${cls(r.pnl)}">${signInr(r.pnl)}</b>`, r.pnl >= 0 ? 'ok' : 'bad');
+    await refreshMe(); loadLeaderboard();
+  } catch (e) { toast(esc(e.message), 'bad'); btn.disabled = false; btn.textContent = 'Close at market'; }
+}
+
+/* ---------- portfolio ---------- */
+const PALETTE = ['#f2c14e', '#5aa2ff', '#2fd27a', '#c084fc', '#ff8a5b', '#4fd1c5', '#f472b6', '#a3e635', '#94a3b8', '#facc15'];
+function donut(parts, size = 190) {
+  const total = parts.reduce((s, p) => s + p.v, 0) || 1;
+  const r = 70, c = 2 * Math.PI * r; let off = 0;
+  const segs = parts.map(p => { const len = (p.v / total) * c; const s = `<circle r="${r}" cx="95" cy="95" fill="none" stroke="${p.c}" stroke-width="22" stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-off}" transform="rotate(-90 95 95)"><title>${esc(p.k)}</title></circle>`; off += len; return s; }).join('');
+  return `<svg width="${size}" height="${size}" viewBox="0 0 190 190"><circle r="${r}" cx="95" cy="95" fill="none" stroke="#1c2430" stroke-width="22"/>${segs}<text x="95" y="90" text-anchor="middle" fill="#8392a6" font-size="11" font-family="Inter">NET WORTH</text><text x="95" y="110" text-anchor="middle" fill="#e8edf3" font-size="15" font-weight="700" font-family="JetBrains Mono">${inr(total, 0)}</text></svg>`;
+}
 function renderPortfolio(el) {
+  el.dataset.view = 'portfolio';
+  const t = totals();
   const rows = S.me.holdings.map(h => {
     const a = priceOf(h.symbol); const p = a?.price ?? h.avg_cost;
     const val = h.qty * p, pl = val - h.qty * h.avg_cost;
     return { ...h, a, p, val, pl, plPct: (p / h.avg_cost - 1) * 100 };
   }).sort((x, y) => y.val - x.val);
-  el.innerHTML = `<div class="card tablewrap">${rows.length ? `
-    <table><thead><tr><th>Asset</th><th>Qty</th><th class="hide-sm">Avg cost</th><th>LTP</th><th>Value</th><th>P&L</th><th></th></tr></thead><tbody>
-    ${rows.map(r => `<tr>
-      <td><div class="sym">${esc(r.symbol)}</div><div class="sub">${esc(r.a?.name || '')}</div></td>
-      <td class="num">${fmtQty(r.qty)}</td>
-      <td class="num hide-sm">${px(r.avg_cost)}</td>
-      <td class="num">${px(r.p)}</td>
-      <td class="num">${inr(r.val)}</td>
-      <td class="num ${cls(r.pl)}">${signInr(r.pl)}<div class="sub ${cls(r.pl)}">${pct(r.plPct)}</div></td>
-      <td><button class="btn small" data-sell="${esc(r.symbol)}">Sell</button></td>
-    </tr>`).join('')}</tbody></table>` : '<div class="empty">No holdings yet. Head to Markets and make your first trade.</div>'}</div>`;
+  const parts = [{ k: 'Cash', v: t.cash, c: '#3b4a5f' }, ...rows.map((r, i) => ({ k: r.symbol, v: r.val, c: PALETTE[i % PALETTE.length] }))];
+  if (t.fut > 0) parts.push({ k: 'Futures', v: t.fut, c: '#c084fc' });
+  el.innerHTML = `<div class="pgrid">
+    <div class="card donut-wrap">${donut(parts)}
+      <div class="legend">${parts.filter(p => p.v > 0).map(p => `<div><i style="background:${p.c}"></i><span>${esc(p.k)}</span><span>${(p.v / t.value * 100).toFixed(1)}%</span></div>`).join('')}</div>
+    </div>
+    <div class="card tablewrap">${rows.length ? `
+      <table><thead><tr><th>Asset</th><th>Qty</th><th class="hide-md">Avg cost</th><th class="hide-sm">LTP</th><th>Value</th><th>P&L</th><th></th></tr></thead><tbody>
+      ${rows.map(r => `<tr>
+        <td><div class="asset">${logoHTML(r.a || { sym: r.symbol })}<div><div class="sym">${esc(r.symbol)}</div><div class="sub">${esc(r.a?.name || '')}</div></div></div></td>
+        <td class="num">${fmtQty(r.qty)}</td>
+        <td class="num hide-md">${px(r.avg_cost)}</td>
+        <td class="num hide-sm">${px(r.p)}</td>
+        <td class="num">${inr(r.val)}</td>
+        <td class="num ${cls(r.pl)}">${signInr(r.pl)}<div class="sub ${cls(r.pl)}">${pct(r.plPct)}</div></td>
+        <td><div class="actions"><button class="btn small mini-buy" data-buy="${esc(r.symbol)}">Buy</button><button class="btn small mini-sell" data-sell="${esc(r.symbol)}">Sell</button></div></td>
+      </tr>`).join('')}</tbody></table>` : '<div class="empty">No spot holdings yet. Head to Markets and make your first trade.</div>'}
+    </div></div>`;
+  el.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => openTrade(b.dataset.buy, 'buy'));
   el.querySelectorAll('[data-sell]').forEach(b => b.onclick = () => openTrade(b.dataset.sell, 'sell'));
 }
 
+/* ---------- leaderboard ---------- */
 function renderLeaderboard(el) {
+  el.dataset.view = 'leaderboard';
   const L = S.lb;
   if (!L) { el.innerHTML = '<div class="card"><div class="empty">Loading leaderboard…</div></div>'; return; }
-  const meInTop = L.me && L.top.some(r => r.roll === L.me.roll);
-  const row = (r, me) => `<tr class="lbrow r${r.rank} ${me ? 'meline' : ''}">
-      <td><span class="rank">#${r.rank}</span> <b>${esc(r.name)}</b> <span class="sub num">${r.roll}</span></td>
+  const top3 = L.top.slice(0, 3), rest = L.top.slice(3);
+  const pod = (r, i) => r ? `<div class="pod p${i}" style="animation-delay:${i * .08}s"><div class="medal">${['🥇', '🥈', '🥉'][i - 1]}</div><div class="nm" title="${esc(r.name)}">${esc(r.name)}</div><div class="sub num">${r.roll}</div><div class="pf ${cls(r.pnl)}">${signInr(r.pnl, 0)}</div><div class="sub num ${cls(r.pnl)}">${pct(r.pnlPct)}</div></div>` : '<div></div>';
+  const row = (r, me) => `<tr class="lbrow ${me ? 'meline' : ''}">
+      <td><span class="rank">#${r.rank}</span> <b>${esc(r.name)}</b> <span class="sub num">${r.roll}</span>${me ? ' <span class="rankchip">You</span>' : ''}</td>
       <td class="num hide-sm">${inr(r.value, 0)}</td>
-      <td class="num ${cls(r.pnl)}">${signInr(r.pnl).replace(/\.\d\d$/, '')}<div class="sub ${cls(r.pnl)}">${pct(r.pnlPct)}</div></td></tr>`;
-  el.innerHTML = `<div class="card tablewrap"><table>
+      <td class="num ${cls(r.pnl)}">${signInr(r.pnl, 0)}<div class="sub ${cls(r.pnl)}">${pct(r.pnlPct)}</div></td></tr>`;
+  const meIn = L.me && L.top.some(r => r.roll === L.me.roll);
+  el.innerHTML = `${L.top.length ? `<div class="podium">${pod(top3[1], 2)}${pod(top3[0], 1)}${pod(top3[2], 3)}</div>` : ''}
+    <div class="card tablewrap"><table>
     <thead><tr><th>Top 10 traders</th><th class="hide-sm">Net worth</th><th>Profit</th></tr></thead>
-    <tbody>${L.top.length ? L.top.map(r => row(r, L.me && r.roll === L.me.roll)).join('') : '<tr><td colspan="3" class="empty">No players yet.</td></tr>'}
-    ${L.me && !meInTop ? `<tr><td colspan="3" class="sub" style="text-align:center">···</td></tr>${row(L.me, true)}` : ''}
+    <tbody>${L.top.length ? L.top.map(r => row(r, L.me && r.roll === L.me.roll)).join('') : '<tr><td colspan="3" class="empty">No players yet. Be the first!</td></tr>'}
+    ${L.me && !meIn ? `<tr><td colspan="3" class="sub" style="text-align:center">···</td></tr>${row(L.me, true)}` : ''}
     </tbody></table></div>
-    <p class="muted" style="font-size:13px;margin-top:10px">${L.players} players · Ranked by net worth (cash + holdings at live prices) · Refreshes every 30 s</p>`;
+    <p class="muted" style="font-size:13px;margin-top:10px">${L.players} players · Ranked by net worth (cash + spot + futures at live prices) · Refreshes every 30 s</p>`;
 }
 
 async function loadLeaderboard() {
-  try { S.lb = await api('/api/leaderboard'); if (S.tab === 'leaderboard') renderPanel(); }
-  catch (e) { if (S.tab === 'leaderboard') $('#panel').innerHTML = `<div class="card"><div class="empty">${esc(e.message)}</div></div>`; }
+  try { S.lb = await api('/api/leaderboard'); if (S.tab === 'leaderboard') renderPanel(); renderSummary(); }
+  catch (e) { if (S.tab === 'leaderboard' && $('#panel')) $('#panel').innerHTML = `<div class="card"><div class="empty">${esc(e.message)}</div></div>`; }
 }
 
+/* ---------- history ---------- */
+const SIDE = { buy: ['BUY', 'up'], sell: ['SELL', 'down'], long: ['OPEN LONG', 'up'], short: ['OPEN SHORT', 'down'], close_long: ['CLOSE LONG', ''], close_short: ['CLOSE SHORT', ''], liquidated: ['LIQUIDATED', 'down'] };
 function renderHistory(el) {
+  el.dataset.view = 'history';
   const t = S.me.trades;
-  el.innerHTML = `<div class="card tablewrap">${t.length ? `<table><thead><tr><th>Time</th><th>Asset</th><th>Side</th><th>Qty</th><th class="hide-sm">Price</th><th>Amount</th></tr></thead><tbody>
-    ${t.map(x => `<tr><td class="sub">${new Date(x.created_at).toLocaleString('en-IN', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })}</td>
-      <td class="sym">${esc(x.symbol)}</td><td class="${x.side==='buy'?'up':'down'}" style="font-weight:700">${x.side.toUpperCase()}</td>
-      <td class="num">${fmtQty(x.qty)}</td><td class="num hide-sm">${px(x.price)}</td><td class="num">${inr(x.amount)}</td></tr>`).join('')}
+  el.innerHTML = `<div class="card tablewrap">${t.length ? `<table><thead><tr><th>Time</th><th>Asset</th><th>Action</th><th>Qty</th><th class="hide-sm">Price</th><th>Amount</th><th>P&L</th></tr></thead><tbody>
+    ${t.map(x => { const [lab, c] = SIDE[x.side] || [x.side, '']; const a = priceOf(x.symbol); return `<tr><td class="sub">${new Date(x.created_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
+      <td><div class="asset">${logoHTML(a || { sym: x.symbol })}<span class="sym">${esc(x.symbol)}</span></div></td>
+      <td><span class="${c}" style="font-weight:700;font-size:12px">${lab}</span>${x.kind === 'futures' && x.leverage ? ` <span class="sub">${x.leverage}×</span>` : ''}</td>
+      <td class="num">${fmtQty(x.qty)}</td><td class="num hide-sm">${px(x.price)}</td><td class="num">${inr(x.amount)}</td>
+      <td class="num ${cls(x.pnl)}">${x.pnl == null ? '<span class="muted">—</span>' : signInr(x.pnl)}</td></tr>`; }).join('')}
     </tbody></table>` : '<div class="empty">No trades yet.</div>'}</div>`;
 }
 
-async function refreshPrices() {
-  try { S.prices = await api('/api/prices'); renderSummary(); if (S.tab !== 'history') renderPanel(); updateTrade(); }
-  catch (e) { if (!S.prices) toast(esc(e.message)); }
+/* ---------- data refresh ---------- */
+async function refreshPrices(bust) {
+  try {
+    const old = S.prices;
+    S.prices = await api('/api/prices' + (bust ? '?t=' + Date.now() : ''));
+    if (old) for (const a of old.assets) S.prev[a.sym] = a.price;
+    for (const a of S.prices.assets) if (a.price != null) { const h = (S.hist[a.sym] ||= []); if (h[h.length - 1] !== a.price) h.push(a.price); if (h.length > 60) h.shift(); }
+    renderTicker(); renderSummary();
+    if (S.tab === 'markets') fillMarkets();
+    else if (S.tab === 'futures' && !$('#modal').innerHTML) renderPanel();
+    else if (S.tab === 'portfolio') renderPanel();
+    updateTrade(); updateFuture();
+  } catch (e) { if (!S.prices) toast(esc(e.message), 'bad'); }
+}
+async function refreshMe() {
+  try {
+    const before = (S.me.futures || []).map(f => f.id);
+    S.me = await api('/api/me');
+    const now = new Set((S.me.futures || []).map(f => f.id));
+    const liq = S.me.trades.filter(t => t.side === 'liquidated' && Date.now() - new Date(t.created_at) < 120000);
+    if (before.some(id => !now.has(id)) && liq.length) toast(`💥 ${esc(liq[0].symbol)} position was liquidated`, 'bad', 6000);
+    renderTabs(); renderSummary(); if (S.tab !== 'markets' || !$('#mk-body')) renderPanel(); else fillMarkets();
+  } catch { /* keep old */ }
 }
 
-/* ---------------- trade modal ---------------- */
+/* ---------- spot trade modal ---------- */
 let T = null;
 function openTrade(sym, side) {
   const a = priceOf(sym); if (!a) return;
-  T = { sym, side, cls: a.cls };
+  T = { sym, side, cls: a.cls, unit: 'qty' };
   $('#modal').innerHTML = `<div class="modal-bg" id="mbg"><div class="card modal">
-    <div style="display:flex;justify-content:space-between;align-items:start">
-      <div><h3>${esc(sym)}</h3><div class="sub">${esc(a.name)}</div></div>
+    <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
+      <div class="asset">${logoHTML(a)}<div><h3>${esc(sym)}</h3><div class="sub">${esc(a.name)} · Spot</div></div></div>
       <div style="text-align:right"><div class="num" style="font-size:18px;font-weight:700" id="tPrice"></div><div class="sub" id="tStatus"></div></div>
     </div>
     <div class="toggle"><button class="b" data-side="buy">BUY</button><button class="s" data-side="sell">SELL</button></div>
-    <label class="lbl">Quantity ${a.cls === 'in' ? '(whole shares)' : ''}</label>
+    <div class="unit"><button data-unit="qty">Quantity</button><button data-unit="inr">Amount ₹</button></div>
     <input class="field num" id="tQty" inputmode="decimal" placeholder="0">
     <div class="quick"><button data-f=".1">10%</button><button data-f=".25">25%</button><button data-f=".5">50%</button><button data-f="1">Max</button></div>
     <div style="margin-top:14px">
-      <div class="row"><span class="muted">Estimated total</span><span class="num" id="tTotal">—</span></div>
+      <div class="row"><span class="muted" id="tEstK">Estimated total</span><span class="num" id="tTotal">—</span></div>
       <div class="row"><span class="muted" id="tAvailK"></span><span class="num" id="tAvail"></span></div>
     </div>
     <div class="err" id="tErr"></div>
@@ -434,20 +741,28 @@ function openTrade(sym, side) {
       <button class="btn" style="flex:2" id="tGo"></button>
     </div>
   </div></div>`;
-  $('#mbg').onclick = e => { if (e.target.id === 'mbg') closeTrade(); };
-  $('#tCancel').onclick = closeTrade;
+  $('#mbg').onclick = e => { if (e.target.id === 'mbg') closeModal(); };
+  $('#tCancel').onclick = closeModal;
   document.querySelectorAll('[data-side]').forEach(b => b.onclick = () => { T.side = b.dataset.side; updateTrade(); });
+  document.querySelectorAll('[data-unit]').forEach(b => b.onclick = () => { T.unit = b.dataset.unit; $('#tQty').value = ''; updateTrade(); });
   $('#tQty').oninput = updateTrade;
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { $('#tQty').value = maxQty(Number(b.dataset.f)); updateTrade(); });
   $('#tGo').onclick = submitTrade;
   updateTrade(); $('#tQty').focus();
 }
-function closeTrade() { T = null; $('#modal').innerHTML = ''; }
+function closeModal() { T = null; F = null; $('#modal').innerHTML = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal').innerHTML) closeModal(); });
 const held = sym => S.me.holdings.find(h => h.symbol === sym)?.qty || 0;
 function roundQty(q) { return T.cls === 'in' ? Math.floor(q) : Math.floor(q * 1e6) / 1e6; }
+function tradeQty() {
+  const a = priceOf(T.sym); const v = Number($('#tQty').value);
+  if (!(v > 0) || !a?.price) return 0;
+  return T.unit === 'inr' ? roundQty(v / a.price) : v;
+}
 function maxQty(f) {
   const a = priceOf(T.sym); if (!a?.price) return '';
-  const q = T.side === 'buy' ? (S.me.player.cash * f) / (a.price * 1.002) : held(T.sym) * f; // tiny buffer for price moves
+  if (T.unit === 'inr') { const amt = T.side === 'buy' ? S.me.player.cash * f * 0.998 : held(T.sym) * a.price * f; return Math.floor(amt); }
+  const q = T.side === 'buy' ? (S.me.player.cash * f) / (a.price * 1.002) : held(T.sym) * f;
   const r = roundQty(f === 1 && T.side === 'sell' ? held(T.sym) : q);
   return r > 0 ? r : '';
 }
@@ -455,10 +770,13 @@ function updateTrade() {
   if (!T || !$('#tPrice')) return;
   const a = priceOf(T.sym);
   document.querySelectorAll('[data-side]').forEach(b => b.classList.toggle('on', b.dataset.side === T.side));
+  document.querySelectorAll('[data-unit]').forEach(b => b.classList.toggle('on', b.dataset.unit === T.unit));
   $('#tPrice').textContent = px(a?.price);
   $('#tStatus').innerHTML = a?.open ? '<span class="up">● Market open</span>' : '<span class="down">Market closed</span>';
-  const q = Number($('#tQty').value);
-  $('#tTotal').textContent = q > 0 && a?.price ? inr(q * a.price) : '—';
+  $('#tQty').placeholder = T.unit === 'inr' ? '₹ amount' : (T.cls === 'in' ? 'Whole shares' : 'Quantity');
+  const q = tradeQty();
+  $('#tEstK').textContent = T.unit === 'inr' ? 'You get' : 'Estimated total';
+  $('#tTotal').textContent = q > 0 && a?.price ? (T.unit === 'inr' ? fmtQty(q) + ' ' + T.sym + ' ≈ ' + inr(q * a.price) : inr(q * a.price)) : '—';
   $('#tAvailK').textContent = T.side === 'buy' ? 'Cash available' : 'You hold';
   $('#tAvail').textContent = T.side === 'buy' ? inr(S.me.player.cash) : fmtQty(held(T.sym)) + ' ' + T.sym;
   const go = $('#tGo');
@@ -467,15 +785,81 @@ function updateTrade() {
   go.disabled = !a?.open || !(q > 0);
 }
 async function submitTrade() {
-  const qty = Number($('#tQty').value);
+  const qty = tradeQty();
   if (T.cls === 'in' && !Number.isInteger(qty)) return $('#tErr').textContent = 'NSE shares trade in whole numbers only.';
   $('#tGo').disabled = true; $('#tGo').textContent = 'Placing order…'; $('#tErr').textContent = '';
   try {
     const r = await api('/api/trade', { method: 'POST', body: { symbol: T.sym, side: T.side, qty } });
-    closeTrade();
+    closeModal();
     toast(`${r.side === 'buy' ? 'Bought' : 'Sold'} ${fmtQty(r.qty)} ${esc(r.symbol)} at ${px(r.price)} · ${inr(r.amount)}`);
-    S.me = await api('/api/me'); S.lb = null; renderSummary(); renderPanel();
+    await refreshMe(); loadLeaderboard();
   } catch (e) { $('#tErr').textContent = e.message; updateTrade(); }
+}
+
+/* ---------- futures modal ---------- */
+let F = null;
+function openFuture(sym, side) {
+  const a = priceOf(sym); if (!a) return;
+  F = { sym, side, lev: 5 };
+  $('#modal').innerHTML = `<div class="modal-bg" id="mbg"><div class="card modal">
+    <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
+      <div class="asset">${logoHTML(a)}<div><h3>${esc(sym)}-PERP</h3><div class="sub">${esc(a.name)} · Futures</div></div></div>
+      <div style="text-align:right"><div class="num" style="font-size:18px;font-weight:700" id="fPrice"></div><div class="sub ${cls(a.change)}">${pct(a.change)} 24h</div></div>
+    </div>
+    <div class="toggle"><button class="b" data-fside="long">LONG ↑</button><button class="s" data-fside="short">SHORT ↓</button></div>
+    <label class="lbl">Leverage</label>
+    <div class="quick" style="margin:0 0 14px">${LEVS.map(l => `<button data-lev="${l}">${l}×</button>`).join('')}</div>
+    <label class="lbl">Margin (₹)</label>
+    <input class="field num" id="fMargin" inputmode="decimal" placeholder="Min ₹100">
+    <div class="quick"><button data-mf=".1">10%</button><button data-mf=".25">25%</button><button data-mf=".5">50%</button><button data-mf="1">Max</button></div>
+    <div style="margin-top:14px">
+      <div class="row"><span class="muted">Position size</span><span class="num" id="fSize">—</span></div>
+      <div class="row"><span class="muted">Quantity</span><span class="num" id="fQty">—</span></div>
+      <div class="row"><span class="muted">Liquidation price</span><span class="num down" id="fLiq">—</span></div>
+      <div class="row"><span class="muted">Cash available</span><span class="num">${inr(S.me.player.cash)}</span></div>
+    </div>
+    <div class="err" id="fErr"></div>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <button class="btn" style="flex:1" id="fCancel">Cancel</button>
+      <button class="btn" style="flex:2" id="fGo"></button>
+    </div>
+  </div></div>`;
+  $('#mbg').onclick = e => { if (e.target.id === 'mbg') closeModal(); };
+  $('#fCancel').onclick = closeModal;
+  document.querySelectorAll('[data-fside]').forEach(b => b.onclick = () => { F.side = b.dataset.fside; updateFuture(); });
+  document.querySelectorAll('[data-lev]').forEach(b => b.onclick = () => { F.lev = Number(b.dataset.lev); updateFuture(); });
+  document.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { $('#fMargin').value = Math.floor(S.me.player.cash * Number(b.dataset.mf)); updateFuture(); });
+  $('#fMargin').oninput = updateFuture;
+  $('#fGo').onclick = submitFuture;
+  updateFuture(); $('#fMargin').focus();
+}
+function updateFuture() {
+  if (!F || !$('#fPrice')) return;
+  const a = priceOf(F.sym), p = a?.price;
+  document.querySelectorAll('[data-fside]').forEach(b => b.classList.toggle('on', b.dataset.fside === F.side));
+  document.querySelectorAll('[data-lev]').forEach(b => b.classList.toggle('on', Number(b.dataset.lev) === F.lev));
+  $('#fPrice').textContent = px(p);
+  const m = Number($('#fMargin').value);
+  const ok = m >= 100 && m <= S.me.player.cash && p > 0;
+  $('#fSize').textContent = ok ? inr(m * F.lev) : '—';
+  $('#fQty').textContent = ok ? fmtQty(m * F.lev / p) + ' ' + F.sym : '—';
+  $('#fLiq').textContent = ok ? px(F.side === 'long' ? p * (1 - 0.9 / F.lev) : p * (1 + 0.9 / F.lev)) : '—';
+  const go = $('#fGo');
+  go.className = 'btn ' + (F.side === 'long' ? 'buy' : 'sell');
+  go.textContent = (F.side === 'long' ? 'Open Long ' : 'Open Short ') + F.lev + '×';
+  go.disabled = !ok;
+  $('#fErr').textContent = m > S.me.player.cash ? 'Not enough cash' : '';
+}
+async function submitFuture() {
+  const margin = Number($('#fMargin').value);
+  $('#fGo').disabled = true; $('#fGo').textContent = 'Opening…'; $('#fErr').textContent = '';
+  try {
+    const r = await api('/api/futures', { method: 'POST', body: { action: 'open', symbol: F.sym, side: F.side, margin, leverage: F.lev } });
+    closeModal();
+    toast(`Opened ${esc(r.symbol)} ${r.side.toUpperCase()} ${r.leverage}× at ${px(r.price)} · margin ${inr(r.margin, 0)}`);
+    S.tab = 'futures';
+    await refreshMe(); loadLeaderboard();
+  } catch (e) { $('#fErr').textContent = e.message; updateFuture(); }
 }
 
 boot();
