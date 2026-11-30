@@ -121,3 +121,9 @@ end $$;
 
 revoke all on function public.execute_trade(uuid, text, text, numeric, numeric) from public, anon, authenticated;
 grant execute on function public.execute_trade(uuid, text, text, numeric, numeric) to service_role;
+
+-- Table access for the API (service role) and read-own for logged-in users
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant select on public.players, public.holdings, public.trades to authenticated;
